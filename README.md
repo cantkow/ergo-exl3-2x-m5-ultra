@@ -1,7 +1,9 @@
-(Yo. Still actively working on this stuff. Just publishing "for science" as I work to improve shit. 
-I do not recommend devoting any time or resources to this, yet - Dec 5.8:19pm CST)
+# Amazon Ergo (1.1T / 55B Active) — 2× 512 GB Apple M5 Ultra TB5 RDMA Recipe (EXL3 5.0 bpw)
 
-# Amazon Ergo (1.1T / 55B Active) — 2× 512 GB Apple M5 Ultra TB5 RDMA Recipe
+> **Project Status — Completed Research Reference (Retired for Daily Use):**
+> This 5.0 bpw EXL3 recipe is **complete and published for science**, including full lossless Metal 4 / TB5 RDMA / Markov-tree speculative-decoding optimization (`3f6c93580`), L00–L63 quantization telemetry, and qualification evidence (`10/10` logic-thinking, `4/4 EXACT` speculative parity, `18/18` structured, `5/5` tools, `671 tok/s` cold prefill, `22–29 tok/s` single-stream decode, `28–33 agg tok/s` 2-stream).
+>
+> **We have abandoned the 5.0 bpw checkpoint for daily use.** After exhausting all lossless kernel, RDMA, batching, and drafting optimizations, 5.0 bpw routed experts + untouched BF16 non-MoE weights (`678 GiB` total) saturate the physical memory-bandwidth and TB5 handoff ceiling of 2× M5 Ultra (~90–105 ms/round). Future daily-use work is moving to a faster, smaller quantization (e.g. lower-bit EXL3 routed experts + quantized dense weights) built with our native Metal EXL3 quantizer engine.
 
 Serve official **Amazon Ergo** (`ErgoForCausalLM`, 1.1T total / 55B active, 64 layers, 256 routed experts + shared expert, 1M context) across **two 512 GB Apple M5 Ultra Mac Studios** connected via **Thunderbolt 5 RDMA (`MCDMA`)** using TensorFold's native Metal engine (`zig/src/families/ergo/`).
 
