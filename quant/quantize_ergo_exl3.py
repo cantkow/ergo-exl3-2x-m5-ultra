@@ -913,6 +913,7 @@ def main() -> None:
     ap.add_argument("--eval-seq", type=int, default=1024)
     ap.add_argument("--affinity-eps", type=float, default=0.01)
     ap.add_argument("--keep-bf16", action="store_true", help="Do not delete downloaded BF16 layer shards after quantization")
+    ap.add_argument("--stop-layer", type=int, default=None, help="Optional exclusive layer index to stop after (for layer-slice A/B runs)")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
 
@@ -992,6 +993,7 @@ def main() -> None:
     cos_ev, sin_ev = em.build_rope_table(args.eval_seq, head_dim=head_dim, theta=rope_theta, device=device)
     mask_ev = em.build_local_mask(args.eval_seq, window=local_window, device=device)
 
+    target_layers = num_layers if args.stop_layer is None else min(num_layers, args.stop_layer)
     with ErgoExl3Backend(
         args.backend,
         device,
@@ -1001,13 +1003,13 @@ def main() -> None:
         fast_sram=args.fast_sram,
     ) as quant_backend, concurrent.futures.ThreadPoolExecutor(max_workers=1) as prefetch_pool:
         prefetch_fut = None
-        if next_layer < num_layers:
+        if next_layer < target_layers:
             prefetch_fut = prefetch_pool.submit(download_shard, SRC_REPO, layer_shards[next_layer], shard_cache, args.src_dir)
 
-        for li in range(next_layer, num_layers):
+        for li in range(next_layer, target_layers):
             assert prefetch_fut is not None
             cur_shard_path = prefetch_fut.result()
-            if li + 1 < num_layers:
+            if li + 1 < target_layers:
                 prefetch_fut = prefetch_pool.submit(download_shard, SRC_REPO, layer_shards[li + 1], shard_cache, args.src_dir)
             else:
                 prefetch_fut = None
@@ -1064,6 +1066,10 @@ def main() -> None:
 
             if args.src_dir is None and not args.keep_bf16 and cur_shard_path.exists():
                 cur_shard_path.unlink()
+
+    if target_layers < num_layers:
+        print(f"\nSTOPPED CLEANLY AT LAYER {target_layers}/{num_layers} (--stop-layer). State saved in {state_dir}", flush=True)
+        return
 
     # Final exact FP64 KL evaluation vs Amazon-FMR/Ergo-bf16 Gold
     print("\n=== Computing Final Exact 262,144-Vocab FP64 KL vs Ergo-bf16 Gold ===", flush=True)
