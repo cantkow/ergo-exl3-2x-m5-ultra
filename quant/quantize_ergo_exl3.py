@@ -155,9 +155,9 @@ class ErgoExl3Backend:
             }
             return self._cuda_fn(w_kn_f32, h_data, qa, return_weight_q=True, verbose=verbose)
         assert self._metal_q is not None
-        h_norm = (h_mat.detach().to(device="cpu", dtype=torch.float64) / max(float(count), 1e-12)).contiguous()
+        h_norm = (h_mat.detach().cpu().to(dtype=torch.float64) / max(float(count), 1e-12)).contiguous()
         qt = self._metal_q.quantize_layer(
-            w_kn_f32.detach().to(device="cpu", dtype=torch.float32),
+            w_kn_f32.detach().cpu().to(dtype=torch.float32),
             hessian=h_norm,
             bits=bits,
             codebook="mul1",
@@ -313,7 +313,7 @@ def build_datasets(
     for s in ERGO_CHAT_SAMPLES:
         chat_cal_ids.extend(tok.encode(s).ids)
     # Repeat synthetic Ergo format template modestly (small slice of calibration rows)
-    cal_chat_rows = max(4, cal_rows // 32)
+    cal_chat_rows = min(cal_rows // 2, max(4, cal_rows // 32)) if cal_rows >= 2 else 0
     cal_chunks: list[list[int]] = []
     if len(chat_cal_ids) > 0:
         rep = (cal_chat_rows * cal_seq // len(chat_cal_ids)) + 2
@@ -396,6 +396,7 @@ def run_attention_batched(
     local_mask: torch.Tensor,
     device: torch.device,
     micro_batch: int = 2,
+    cfg: dict | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Updates res_cpu in place through attention + spherical residual, returns pre-FFN normed x_ffn [B, T, H] bf16 on CPU."""
     p = f"layers.{li}."
@@ -408,7 +409,11 @@ def run_attention_batched(
     post_attn_scale = tensors[p + "post_attention_residual.scale"].to(device)
     ffn_norm = tensors[p + "ffn_norm.weight"].to(device)
 
-    local = em.is_local_layer(li)
+    global_every = int(cfg.get("global_attention_every_n_layers", em.ERGO_GLOBAL_EVERY_N)) if cfg else em.ERGO_GLOBAL_EVERY_N
+    num_heads = int(cfg.get("num_attention_heads", 64)) if cfg else 64
+    num_kv_heads = int(cfg.get("num_key_value_heads", 8)) if cfg else 8
+    head_dim = int(cfg.get("head_dim", 128)) if cfg else 128
+    local = em.is_local_layer(li, global_every_n=global_every)
     B, T, H = res_cpu.shape
     x_ffn_cpu = torch.empty((B, T, H), dtype=torch.bfloat16)
 
@@ -417,7 +422,8 @@ def run_attention_batched(
         r = res_cpu[b0:b1].to(device, dtype=torch.float32)
         x = em.rms_norm_f32(r, attn_norm).to(torch.bfloat16)
         attn_out = em.attention_forward(
-            x, wqkv, wo, q_norm, k_norm, local, cos, sin, local_mask
+            x, wqkv, wo, q_norm, k_norm, local, cos, sin, local_mask,
+            num_heads=num_heads, num_kv_heads=num_kv_heads, head_dim=head_dim,
         )
         r = em.spherical_residual(r, attn_out, post_attn_norm, post_attn_scale)
         res_cpu[b0:b1].copy_(r.to("cpu"))
@@ -462,13 +468,18 @@ def route_all(
     router_bias_gpu: torch.Tensor,
     device: torch.device,
     chunk: int = 16384,
+    top_k: int = 8,
+    scaling_factor: float = em.ERGO_ROUTED_SCALE,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     N = x_flat_cpu.shape[0]
-    top_idx = torch.empty((N, 8), dtype=torch.int64)
-    top_w = torch.empty((N, 8), dtype=torch.float32)
+    top_idx = torch.empty((N, top_k), dtype=torch.int64)
+    top_w = torch.empty((N, top_k), dtype=torch.float32)
     for i0 in range(0, N, chunk):
         i1 = min(N, i0 + chunk)
-        idx, w = em.router_forward(x_flat_cpu[i0:i1].to(device), gate_kernel_gpu, router_bias_gpu)
+        idx, w = em.router_forward(
+            x_flat_cpu[i0:i1].to(device), gate_kernel_gpu, router_bias_gpu,
+            top_k=top_k, scaling_factor=scaling_factor,
+        )
         top_idx[i0:i1].copy_(idx.cpu())
         top_w[i0:i1].copy_(w.cpu())
     return top_idx, top_w
@@ -571,14 +582,15 @@ def quantize_moe_layer(
     mask_ev: torch.Tensor,
     device: torch.device,
     quant_backend: ErgoExl3Backend,
+    cfg: dict | None = None,
 ) -> tuple[dict[str, torch.Tensor], dict]:
     t0 = time.time()
     p = f"layers.{li}."
 
     # 1. Attention + pre-FFN norm for calibration, gold eval, and quantized eval
-    cal_res, cal_x = run_attention_batched(cal_res, tensors, li, cos_cal, sin_cal, mask_cal, device)
-    eval_res_bf16, ev_x_bf16 = run_attention_batched(eval_res_bf16, tensors, li, cos_ev, sin_ev, mask_ev, device)
-    eval_res_q, ev_x_q = run_attention_batched(eval_res_q, tensors, li, cos_ev, sin_ev, mask_ev, device)
+    cal_res, cal_x = run_attention_batched(cal_res, tensors, li, cos_cal, sin_cal, mask_cal, device, cfg=cfg)
+    eval_res_bf16, ev_x_bf16 = run_attention_batched(eval_res_bf16, tensors, li, cos_ev, sin_ev, mask_ev, device, cfg=cfg)
+    eval_res_q, ev_x_q = run_attention_batched(eval_res_q, tensors, li, cos_ev, sin_ev, mask_ev, device, cfg=cfg)
 
     H = cal_x.shape[-1]
     cal_x_flat = cal_x.view(-1, H)
@@ -588,14 +600,17 @@ def quantize_moe_layer(
     # 2. Router + shared H_up
     gate_k = tensors[p + "feed_forward.gate_kernel"].to(device)
     r_bias = tensors[p + "feed_forward.router_bias"].to(device)
-    cal_idx, cal_w = route_all(cal_x_flat, gate_k, r_bias, device)
-    ev_bf16_idx, ev_bf16_w = route_all(ev_x_bf16_flat, gate_k, r_bias, device)
-    ev_q_idx, ev_q_w = route_all(ev_x_q_flat, gate_k, r_bias, device)
+    num_experts = int(cfg.get("num_experts", gate_k.shape[1])) if cfg else int(gate_k.shape[1])
+    top_k = int(cfg.get("num_experts_per_tok", 8)) if cfg else 8
+    r_scale = float(cfg.get("moe_routed_scaling_factor", em.ERGO_ROUTED_SCALE)) if cfg else em.ERGO_ROUTED_SCALE
+    cal_idx, cal_w = route_all(cal_x_flat, gate_k, r_bias, device, top_k=top_k, scaling_factor=r_scale)
+    ev_bf16_idx, ev_bf16_w = route_all(ev_x_bf16_flat, gate_k, r_bias, device, top_k=top_k, scaling_factor=r_scale)
+    ev_q_idx, ev_q_w = route_all(ev_x_q_flat, gate_k, r_bias, device, top_k=top_k, scaling_factor=r_scale)
     del gate_k, r_bias
 
-    cal_tok, cal_pw, cal_off = build_expert_index(cal_idx, cal_w, 256)
-    evb_tok, evb_pw, evb_off = build_expert_index(ev_bf16_idx, ev_bf16_w, 256)
-    evq_tok, evq_pw, evq_off = build_expert_index(ev_q_idx, ev_q_w, 256)
+    cal_tok, cal_pw, cal_off = build_expert_index(cal_idx, cal_w, num_experts)
+    evb_tok, evb_pw, evb_off = build_expert_index(ev_bf16_idx, ev_bf16_w, num_experts)
+    evq_tok, evq_pw, evq_off = build_expert_index(ev_q_idx, ev_q_w, num_experts)
 
     H_shared = accumulate_H_shared(cal_x_flat, device)
     # Fixed background sample (4096 rows) for Stage-2 down_proj regularization
@@ -620,7 +635,7 @@ def quantize_moe_layer(
     up_errs: list[float] = []
     dn_errs: list[float] = []
 
-    for e in range(256):
+    for e in range(num_experts):
         s0, s1 = int(cal_off[e].item()), int(cal_off[e + 1].item())
         e_tok = cal_tok[s0:s1]
         e_pw = cal_pw[s0:s1]
@@ -707,10 +722,10 @@ def quantize_moe_layer(
             ev_bf16_delta.index_add_(0, tids, (yn.float() * wb[:, None]).cpu())
 
         del w_up_bf16, w_dn_bf16, w_up_q_bf16, w_dn_q, enorm_e
-        if (e + 1) % 64 == 0:
+        if (e + 1) % max(1, num_experts // 4) == 0:
             elapsed = time.time() - t0
             print(
-                f"  L{li:02d} experts {e+1:3d}/256 | up_err={sum(up_errs)/len(up_errs):.5f} "
+                f"  L{li:02d} experts {e+1:3d}/{num_experts} | up_err={sum(up_errs)/len(up_errs):.5f} "
                 f"dn_err={sum(dn_errs)/len(dn_errs):.5f} | {elapsed:.1f}s",
                 flush=True,
             )
@@ -758,12 +773,13 @@ def evaluate_final_kl(
     norm_w = shard1["norm.weight"].to(device)
     lm_head_cpu = shard1["output.weight"]  # [262144, 8192] BF16 kept on CPU; streamed in halves to stay <2.6GB VRAM
     half_v = lm_head_cpu.shape[0] // 2
+    f64_device = torch.device("cpu") if device.type == "mps" else device
     def lm_logits_f64(h_bf16):
         w0 = lm_head_cpu[:half_v].to(device)
-        l0 = torch.nn.functional.linear(h_bf16, w0).to(torch.float64)
+        l0 = torch.nn.functional.linear(h_bf16, w0).to(device=f64_device).to(torch.float64)
         del w0
         w1 = lm_head_cpu[half_v:].to(device)
-        l1 = torch.nn.functional.linear(h_bf16, w1).to(torch.float64)
+        l1 = torch.nn.functional.linear(h_bf16, w1).to(device=f64_device).to(torch.float64)
         del w1
         return torch.cat([l0, l1], dim=-1)
 
@@ -777,7 +793,7 @@ def evaluate_final_kl(
     for b in range(B):
         dom = eval_domains[b]
         # Next-token positions 0..T-2 predicting tokens 1..T-1
-        targets = eval_tokens[b, 1:].to(device)
+        targets = eval_tokens[b, 1:].to(f64_device)
         hb = em.rms_norm_f32(eval_res_bf16[b, :-1].to(device), norm_w).to(torch.bfloat16)
         hq = em.rms_norm_f32(eval_res_q[b, :-1].to(device), norm_w).to(torch.bfloat16)
 
@@ -968,10 +984,13 @@ def main() -> None:
         eval_res_bf16 = torch.load(ev_bf16_path, map_location="cpu", weights_only=True)
         eval_res_q = torch.load(ev_q_path, map_location="cpu", weights_only=True)
 
-    cos_cal, sin_cal = em.build_rope_table(args.cal_seq, device=device)
-    mask_cal = em.build_local_mask(args.cal_seq, device=device)
-    cos_ev, sin_ev = em.build_rope_table(args.eval_seq, device=device)
-    mask_ev = em.build_local_mask(args.eval_seq, device=device)
+    head_dim = int(cfg.get("head_dim", 128))
+    rope_theta = float(cfg.get("rope_theta", em.ERGO_ROPE_THETA))
+    local_window = int(cfg.get("local_attention_window", em.ERGO_LOCAL_WINDOW))
+    cos_cal, sin_cal = em.build_rope_table(args.cal_seq, head_dim=head_dim, theta=rope_theta, device=device)
+    mask_cal = em.build_local_mask(args.cal_seq, window=local_window, device=device)
+    cos_ev, sin_ev = em.build_rope_table(args.eval_seq, head_dim=head_dim, theta=rope_theta, device=device)
+    mask_ev = em.build_local_mask(args.eval_seq, window=local_window, device=device)
 
     with ErgoExl3Backend(
         args.backend,
@@ -1000,9 +1019,9 @@ def main() -> None:
             if li == 0:
                 # Layer 0 is dense BF16 -> copy untouched and propagate all 3 residual tracks
                 t0 = time.time()
-                cal_res, cal_x = run_attention_batched(cal_res, tensors, 0, cos_cal, sin_cal, mask_cal, device)
+                cal_res, cal_x = run_attention_batched(cal_res, tensors, 0, cos_cal, sin_cal, mask_cal, device, cfg=cfg)
                 run_layer0_dense(cal_res, cal_x, tensors, device)
-                eval_res_bf16, ev_x_b = run_attention_batched(eval_res_bf16, tensors, 0, cos_ev, sin_ev, mask_ev, device)
+                eval_res_bf16, ev_x_b = run_attention_batched(eval_res_bf16, tensors, 0, cos_ev, sin_ev, mask_ev, device, cfg=cfg)
                 run_layer0_dense(eval_res_bf16, ev_x_b, tensors, device)
                 eval_res_q.copy_(eval_res_bf16)
                 if not out_shard_path.exists():
@@ -1026,6 +1045,7 @@ def main() -> None:
                     mask_ev,
                     device,
                     quant_backend,
+                    cfg=cfg,
                 )
                 atomic_save_safetensors(out_tensors, out_shard_path)
                 del out_tensors
@@ -1072,7 +1092,9 @@ def main() -> None:
     }
     atomic_write_json(out_cfg, out_dir / "config.json")
     for fname in ("LICENSE.md", "chat_template.jinja", "generation_config.json", "tokenizer.json", "tokenizer.model", "tokenizer_config.json"):
-        shutil.copy2(meta_dir / fname, out_dir / fname)
+        src_meta = meta_dir / fname
+        if src_meta.exists():
+            shutil.copy2(src_meta, out_dir / fname)
 
     weight_map = {}
     total_size = 0
