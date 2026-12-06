@@ -1,0 +1,58 @@
+"""Unit tests for the 2x M5 Ultra Amazon Ergo TB5 RDMA recipe."""
+from __future__ import annotations
+
+import os
+import unittest
+from unittest import mock
+
+from mac.__main__ import _resolve_binary, _serve_cmd
+from mac.config import Config
+
+
+class TestRecipeConfig(unittest.TestCase):
+    def test_load_and_validate_defaults(self) -> None:
+        cfg = Config.load()
+        self.assertEqual(cfg.validate(), [])
+        self.assertEqual(cfg.raw["model"]["served_name"], "amazon-ergo")
+        self.assertTrue(cfg.raw["serve"]["drafts"])
+        self.assertTrue(cfg.raw["serve"]["thinking"])
+
+    def test_rank_json_symmetry(self) -> None:
+        cfg = Config.load()
+        r0 = cfg.rank_json(0)
+        r1 = cfg.rank_json(1)
+        self.assertEqual(r0["rank"], 0)
+        self.assertEqual(r1["rank"], 1)
+        self.assertEqual(r0["links"][0]["peer"], 1)
+        self.assertEqual(r1["links"][0]["peer"], 0)
+        self.assertTrue(r0["links"][0]["via"].endswith("/" + cfg.raw["cluster"]["rank1_rdma_ip"]))
+        self.assertTrue(r1["links"][0]["via"].endswith("/" + cfg.raw["cluster"]["rank0_rdma_ip"]))
+
+    def test_serve_cmd_with_drafter_and_reference_profile(self) -> None:
+        with mock.patch.dict(os.environ, {"DRAFTER_DIR": "/models/Ergo-dspark"}):
+            cfg = Config.load()
+        cmd = _serve_cmd(cfg, "/bin/tf", "/models/Ergo", "/tmp/r0.json", 0)
+        self.assertIn("--drafter", cmd)
+        self.assertIn("/models/Ergo-dspark", cmd)
+        self.assertNotIn("--no-drafts", cmd)
+        self.assertIn("--speed-up", cmd)
+
+        cfg.raw["serve"]["profile"] = "reference"
+        ref_cmd = _serve_cmd(cfg, "/bin/tf", "/models/Ergo", "/tmp/r0.json", 0)
+        self.assertIn("--no-drafts", ref_cmd)
+        self.assertNotIn("--drafter", ref_cmd)
+
+    def test_resolve_binary_default_path(self) -> None:
+        cfg = Config.load()
+        self.assertTrue(_resolve_binary(cfg).endswith("/zig-out/native/bin/tensorfold-native"))
+
+    def test_validate_rejects_nonzero_temperature(self) -> None:
+        cfg = Config.load()
+        cfg.raw["serve"]["temperature"] = "0.7"
+        errs = cfg.validate()
+        self.assertEqual(len(errs), 1)
+        self.assertIn("greedy-only", errs[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

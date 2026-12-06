@@ -1,0 +1,558 @@
+Datasets ready: cal=(256, 2048) (524,288 tok), eval=(64, 1024) (65,536 tok)
+Computing initial F32 embeddings from shard 1...
+
+=== Layer 00/63 (model-00002-of-00065.safetensors) ===
+[L00 DONE] dense BF16 untouched (25.9s)
+
+=== Layer 01/63 (model-00003-of-00065.safetensors) ===
+  L01 experts  64/256 | up_err=0.00000 dn_err=0.00002 | 196.0s
+  L01 experts 128/256 | up_err=0.00000 dn_err=0.00002 | 378.0s
+  L01 experts 192/256 | up_err=0.00000 dn_err=0.00002 | 550.6s
+  L01 experts 256/256 | up_err=0.00000 dn_err=0.00002 | 729.2s
+[L01 DONE] up=0.00000 dn=0.00002 eval_rel_err=0.27% (747.7s)
+
+=== Layer 02/63 (model-00004-of-00065.safetensors) ===
+  L02 experts  64/256 | up_err=0.00001 dn_err=0.00003 | 179.9s
+  L02 experts 128/256 | up_err=0.00001 dn_err=0.00003 | 336.5s
+  L02 experts 192/256 | up_err=0.00001 dn_err=0.00003 | 510.7s
+  L02 experts 256/256 | up_err=0.00001 dn_err=0.00003 | 684.0s
+[L02 DONE] up=0.00001 dn=0.00003 eval_rel_err=0.64% (698.1s)
+
+=== Layer 03/63 (model-00005-of-00065.safetensors) ===
+  L03 experts  64/256 | up_err=0.00001 dn_err=0.00002 | 162.8s
+  L03 experts 128/256 | up_err=0.00001 dn_err=0.00002 | 313.5s
+  L03 experts 192/256 | up_err=0.00001 dn_err=0.00002 | 466.6s
+  L03 experts 256/256 | up_err=0.00001 dn_err=0.00002 | 622.2s
+[L03 DONE] up=0.00001 dn=0.00002 eval_rel_err=0.69% (636.0s)
+
+=== Layer 04/63 (model-00006-of-00065.safetensors) ===
+  L04 experts  64/256 | up_err=0.00001 dn_err=0.00003 | 166.5s
+  L04 experts 128/256 | up_err=0.00001 dn_err=0.00003 | 317.1s
+  L04 experts 192/256 | up_err=0.00001 dn_err=0.00003 | 468.6s
+  L04 experts 256/256 | up_err=0.00001 dn_err=0.00003 | 623.5s
+[L04 DONE] up=0.00001 dn=0.00003 eval_rel_err=0.63% (636.4s)
+
+=== Layer 05/63 (model-00007-of-00065.safetensors) ===
+  L05 experts  64/256 | up_err=0.00001 dn_err=0.00003 | 165.2s
+  L05 experts 128/256 | up_err=0.00001 dn_err=0.00003 | 319.5s
+  L05 experts 192/256 | up_err=0.00001 dn_err=0.00003 | 471.2s
+  L05 experts 256/256 | up_err=0.00001 dn_err=0.00003 | 627.0s
+[L05 DONE] up=0.00001 dn=0.00003 eval_rel_err=0.77% (639.4s)
+
+=== Layer 06/63 (model-00008-of-00065.safetensors) ===
+  L06 experts  64/256 | up_err=0.00002 dn_err=0.00003 | 165.9s
+  L06 experts 128/256 | up_err=0.00002 dn_err=0.00003 | 318.1s
+  L06 experts 192/256 | up_err=0.00002 dn_err=0.00003 | 469.6s
+  L06 experts 256/256 | up_err=0.00002 dn_err=0.00003 | 624.7s
+[L06 DONE] up=0.00002 dn=0.00003 eval_rel_err=0.89% (636.8s)
+
+=== Layer 07/63 (model-00009-of-00065.safetensors) ===
+  L07 experts  64/256 | up_err=0.00002 dn_err=0.00003 | 162.7s
+  L07 experts 128/256 | up_err=0.00002 dn_err=0.00003 | 314.0s
+  L07 experts 192/256 | up_err=0.00002 dn_err=0.00003 | 465.0s
+  L07 experts 256/256 | up_err=0.00002 dn_err=0.00003 | 621.2s
+[L07 DONE] up=0.00002 dn=0.00003 eval_rel_err=0.98% (634.0s)
+
+=== Layer 08/63 (model-00010-of-00065.safetensors) ===
+  L08 experts  64/256 | up_err=0.00002 dn_err=0.00002 | 169.0s
+  L08 experts 128/256 | up_err=0.00002 dn_err=0.00002 | 320.0s
+  L08 experts 192/256 | up_err=0.00002 dn_err=0.00002 | 471.3s
+  L08 experts 256/256 | up_err=0.00002 dn_err=0.00002 | 624.8s
+[L08 DONE] up=0.00002 dn=0.00002 eval_rel_err=1.41% (636.6s)
+
+=== Layer 09/63 (model-00011-of-00065.safetensors) ===
+  L09 experts  64/256 | up_err=0.00002 dn_err=0.00003 | 164.1s
+  L09 experts 128/256 | up_err=0.00002 dn_err=0.00003 | 317.9s
+  L09 experts 192/256 | up_err=0.00002 dn_err=0.00003 | 469.9s
+  L09 experts 256/256 | up_err=0.00002 dn_err=0.00003 | 623.1s
+[L09 DONE] up=0.00002 dn=0.00003 eval_rel_err=1.93% (635.8s)
+
+=== Layer 10/63 (model-00012-of-00065.safetensors) ===
+  L10 experts  64/256 | up_err=0.00002 dn_err=0.00003 | 166.1s
+  L10 experts 128/256 | up_err=0.00002 dn_err=0.00003 | 315.7s
+  L10 experts 192/256 | up_err=0.00002 dn_err=0.00003 | 468.2s
+  L10 experts 256/256 | up_err=0.00002 dn_err=0.00003 | 623.5s
+[L10 DONE] up=0.00002 dn=0.00003 eval_rel_err=2.26% (637.2s)
+
+=== Layer 11/63 (model-00013-of-00065.safetensors) ===
+  L11 experts  64/256 | up_err=0.00002 dn_err=0.00002 | 163.4s
+  L11 experts 128/256 | up_err=0.00002 dn_err=0.00002 | 314.5s
+  L11 experts 192/256 | up_err=0.00002 dn_err=0.00002 | 466.4s
+  L11 experts 256/256 | up_err=0.00002 dn_err=0.00002 | 620.9s
+[L11 DONE] up=0.00002 dn=0.00002 eval_rel_err=3.91% (633.0s)
+
+=== Layer 12/63 (model-00014-of-00065.safetensors) ===
+  L12 experts  64/256 | up_err=0.00002 dn_err=0.00003 | 163.4s
+  L12 experts 128/256 | up_err=0.00002 dn_err=0.00003 | 316.2s
+  L12 experts 192/256 | up_err=0.00002 dn_err=0.00003 | 468.1s
+  L12 experts 256/256 | up_err=0.00002 dn_err=0.00003 | 624.7s
+[L12 DONE] up=0.00002 dn=0.00003 eval_rel_err=3.32% (637.2s)
+
+=== Layer 13/63 (model-00015-of-00065.safetensors) ===
+  L13 experts  64/256 | up_err=0.00002 dn_err=0.00004 | 165.7s
+  L13 experts 128/256 | up_err=0.00002 dn_err=0.00003 | 316.9s
+  L13 experts 192/256 | up_err=0.00002 dn_err=0.00003 | 470.2s
+  L13 experts 256/256 | up_err=0.00002 dn_err=0.00003 | 623.7s
+[L13 DONE] up=0.00002 dn=0.00003 eval_rel_err=4.51% (636.1s)
+
+=== Layer 14/63 (model-00016-of-00065.safetensors) ===
+  L14 experts  64/256 | up_err=0.00002 dn_err=0.00003 | 163.4s
+  L14 experts 128/256 | up_err=0.00002 dn_err=0.00003 | 316.5s
+  L14 experts 192/256 | up_err=0.00002 dn_err=0.00003 | 468.8s
+  L14 experts 256/256 | up_err=0.00002 dn_err=0.00003 | 624.4s
+[L14 DONE] up=0.00002 dn=0.00003 eval_rel_err=4.62% (636.6s)
+
+=== Layer 15/63 (model-00017-of-00065.safetensors) ===
+  L15 experts  64/256 | up_err=0.00002 dn_err=0.00004 | 162.4s
+  L15 experts 128/256 | up_err=0.00003 dn_err=0.00004 | 314.3s
+  L15 experts 192/256 | up_err=0.00003 dn_err=0.00004 | 465.1s
+  L15 experts 256/256 | up_err=0.00003 dn_err=0.00004 | 621.0s
+[L15 DONE] up=0.00003 dn=0.00004 eval_rel_err=4.56% (633.4s)
+
+=== Layer 16/63 (model-00018-of-00065.safetensors) ===
+  L16 experts  64/256 | up_err=0.00003 dn_err=0.00004 | 165.3s
+  L16 experts 128/256 | up_err=0.00003 dn_err=0.00004 | 316.6s
+  L16 experts 192/256 | up_err=0.00003 dn_err=0.00004 | 470.1s
+  L16 experts 256/256 | up_err=0.00003 dn_err=0.00004 | 624.6s
+[L16 DONE] up=0.00003 dn=0.00004 eval_rel_err=5.37% (636.6s)
+
+=== Layer 17/63 (model-00019-of-00065.safetensors) ===
+  L17 experts  64/256 | up_err=0.00003 dn_err=0.00005 | 164.6s
+  L17 experts 128/256 | up_err=0.00003 dn_err=0.00005 | 318.4s
+  L17 experts 192/256 | up_err=0.00003 dn_err=0.00005 | 471.4s
+  L17 experts 256/256 | up_err=0.00003 dn_err=0.00005 | 624.0s
+[L17 DONE] up=0.00003 dn=0.00005 eval_rel_err=8.86% (632.5s)
+
+=== Layer 18/63 (model-00020-of-00065.safetensors) ===
+  L18 experts  64/256 | up_err=0.00003 dn_err=0.00004 | 163.3s
+  L18 experts 128/256 | up_err=0.00003 dn_err=0.00005 | 313.1s
+  L18 experts 192/256 | up_err=0.00004 dn_err=0.00005 | 468.4s
+  L18 experts 256/256 | up_err=0.00004 dn_err=0.00005 | 621.1s
+[L18 DONE] up=0.00004 dn=0.00005 eval_rel_err=7.95% (628.9s)
+
+=== Layer 19/63 (model-00021-of-00065.safetensors) ===
+  L19 experts  64/256 | up_err=0.00004 dn_err=0.00005 | 163.9s
+  L19 experts 128/256 | up_err=0.00004 dn_err=0.00005 | 314.6s
+  L19 experts 192/256 | up_err=0.00004 dn_err=0.00005 | 468.0s
+  L19 experts 256/256 | up_err=0.00005 dn_err=0.00005 | 620.1s
+[L19 DONE] up=0.00005 dn=0.00005 eval_rel_err=17.02% (628.1s)
+
+=== Layer 20/63 (model-00022-of-00065.safetensors) ===
+  L20 experts  64/256 | up_err=0.00006 dn_err=0.00006 | 165.7s
+  L20 experts 128/256 | up_err=0.00006 dn_err=0.00006 | 318.6s
+  L20 experts 192/256 | up_err=0.00006 dn_err=0.00005 | 470.3s
+  L20 experts 256/256 | up_err=0.00006 dn_err=0.00006 | 622.8s
+[L20 DONE] up=0.00006 dn=0.00006 eval_rel_err=19.56% (630.4s)
+
+=== Layer 21/63 (model-00023-of-00065.safetensors) ===
+  L21 experts  64/256 | up_err=0.00007 dn_err=0.00006 | 166.8s
+  L21 experts 128/256 | up_err=0.00006 dn_err=0.00006 | 317.2s
+  L21 experts 192/256 | up_err=0.00006 dn_err=0.00006 | 466.8s
+  L21 experts 256/256 | up_err=0.00006 dn_err=0.00006 | 620.5s
+[L21 DONE] up=0.00006 dn=0.00006 eval_rel_err=22.06% (628.8s)
+
+=== Layer 22/63 (model-00024-of-00065.safetensors) ===
+  L22 experts  64/256 | up_err=0.00007 dn_err=0.00005 | 165.3s
+  L22 experts 128/256 | up_err=0.00007 dn_err=0.00005 | 317.0s
+  L22 experts 192/256 | up_err=0.00006 dn_err=0.00005 | 467.2s
+  L22 experts 256/256 | up_err=0.00006 dn_err=0.00005 | 623.9s
+[L22 DONE] up=0.00006 dn=0.00005 eval_rel_err=19.59% (631.6s)
+
+=== Layer 23/63 (model-00025-of-00065.safetensors) ===
+  L23 experts  64/256 | up_err=0.00006 dn_err=0.00005 | 160.3s
+  L23 experts 128/256 | up_err=0.00006 dn_err=0.00004 | 312.6s
+  L23 experts 192/256 | up_err=0.00006 dn_err=0.00005 | 467.9s
+  L23 experts 256/256 | up_err=0.00006 dn_err=0.00005 | 620.9s
+[L23 DONE] up=0.00006 dn=0.00005 eval_rel_err=30.98% (628.6s)
+
+=== Layer 24/63 (model-00026-of-00065.safetensors) ===
+  L24 experts  64/256 | up_err=0.00007 dn_err=0.00006 | 161.1s
+  L24 experts 128/256 | up_err=0.00007 dn_err=0.00005 | 315.7s
+  L24 experts 192/256 | up_err=0.00007 dn_err=0.00005 | 466.9s
+  L24 experts 256/256 | up_err=0.00007 dn_err=0.00005 | 619.5s
+[L24 DONE] up=0.00007 dn=0.00005 eval_rel_err=31.73% (628.1s)
+
+=== Layer 25/63 (model-00027-of-00065.safetensors) ===
+  L25 experts  64/256 | up_err=0.00006 dn_err=0.00004 | 166.7s
+  L25 experts 128/256 | up_err=0.00006 dn_err=0.00004 | 318.1s
+  L25 experts 192/256 | up_err=0.00006 dn_err=0.00004 | 468.0s
+  L25 experts 256/256 | up_err=0.00006 dn_err=0.00004 | 622.5s
+[L25 DONE] up=0.00006 dn=0.00004 eval_rel_err=29.43% (630.4s)
+
+=== Layer 26/63 (model-00028-of-00065.safetensors) ===
+  L26 experts  64/256 | up_err=0.00006 dn_err=0.00004 | 162.2s
+  L26 experts 128/256 | up_err=0.00006 dn_err=0.00004 | 315.3s
+  L26 experts 192/256 | up_err=0.00006 dn_err=0.00004 | 468.1s
+  L26 experts 256/256 | up_err=0.00007 dn_err=0.00004 | 644.2s
+[L26 DONE] up=0.00007 dn=0.00004 eval_rel_err=25.17% (656.6s)
+
+=== Layer 27/63 (model-00029-of-00065.safetensors) ===
+  L27 experts  64/256 | up_err=0.00007 dn_err=0.00004 | 158.9s
+  L27 experts 128/256 | up_err=0.00007 dn_err=0.00003 | 310.4s
+  L27 experts 192/256 | up_err=0.00007 dn_err=0.00003 | 463.3s
+  L27 experts 256/256 | up_err=0.00007 dn_err=0.00003 | 621.9s
+[L27 DONE] up=0.00007 dn=0.00003 eval_rel_err=30.25% (634.1s)
+
+=== Layer 28/63 (model-00030-of-00065.safetensors) ===
+  L28 experts  64/256 | up_err=0.00007 dn_err=0.00003 | 164.0s
+  L28 experts 128/256 | up_err=0.00007 dn_err=0.00003 | 317.2s
+  L28 experts 192/256 | up_err=0.00007 dn_err=0.00003 | 468.5s
+  L28 experts 256/256 | up_err=0.00007 dn_err=0.00003 | 623.9s
+[L28 DONE] up=0.00007 dn=0.00003 eval_rel_err=33.81% (636.3s)
+
+=== Layer 29/63 (model-00031-of-00065.safetensors) ===
+  L29 experts  64/256 | up_err=0.00007 dn_err=0.00003 | 166.3s
+  L29 experts 128/256 | up_err=0.00008 dn_err=0.00004 | 318.0s
+  L29 experts 192/256 | up_err=0.00008 dn_err=0.00003 | 468.5s
+  L29 experts 256/256 | up_err=0.00008 dn_err=0.00003 | 624.3s
+[L29 DONE] up=0.00008 dn=0.00003 eval_rel_err=32.54% (636.7s)
+
+=== Layer 30/63 (model-00032-of-00065.safetensors) ===
+  L30 experts  64/256 | up_err=0.00008 dn_err=0.00003 | 164.7s
+  L30 experts 128/256 | up_err=0.00009 dn_err=0.00003 | 318.8s
+  L30 experts 192/256 | up_err=0.00009 dn_err=0.00003 | 471.4s
+  L30 experts 256/256 | up_err=0.00009 dn_err=0.00003 | 623.8s
+[L30 DONE] up=0.00009 dn=0.00003 eval_rel_err=30.91% (635.7s)
+
+=== Layer 31/63 (model-00033-of-00065.safetensors) ===
+  L31 experts  64/256 | up_err=0.00008 dn_err=0.00002 | 162.2s
+  L31 experts 128/256 | up_err=0.00008 dn_err=0.00002 | 315.3s
+  L31 experts 192/256 | up_err=0.00008 dn_err=0.00003 | 467.8s
+  L31 experts 256/256 | up_err=0.00008 dn_err=0.00003 | 620.5s
+[L31 DONE] up=0.00008 dn=0.00003 eval_rel_err=33.60% (633.8s)
+
+=== Layer 32/63 (model-00034-of-00065.safetensors) ===
+  L32 experts  64/256 | up_err=0.00009 dn_err=0.00003 | 165.1s
+  L32 experts 128/256 | up_err=0.00008 dn_err=0.00003 | 315.9s
+  L32 experts 192/256 | up_err=0.00009 dn_err=0.00003 | 468.2s
+  L32 experts 256/256 | up_err=0.00009 dn_err=0.00003 | 624.1s
+[L32 DONE] up=0.00009 dn=0.00003 eval_rel_err=33.78% (637.1s)
+
+=== Layer 33/63 (model-00035-of-00065.safetensors) ===
+  L33 experts  64/256 | up_err=0.00010 dn_err=0.00003 | 167.4s
+  L33 experts 128/256 | up_err=0.00009 dn_err=0.00003 | 318.2s
+  L33 experts 192/256 | up_err=0.00009 dn_err=0.00003 | 469.4s
+  L33 experts 256/256 | up_err=0.00009 dn_err=0.00003 | 623.7s
+[L33 DONE] up=0.00009 dn=0.00003 eval_rel_err=34.57% (635.5s)
+
+=== Layer 34/63 (model-00036-of-00065.safetensors) ===
+  L34 experts  64/256 | up_err=0.00009 dn_err=0.00003 | 165.7s
+  L34 experts 128/256 | up_err=0.00009 dn_err=0.00003 | 316.3s
+  L34 experts 192/256 | up_err=0.00009 dn_err=0.00003 | 467.4s
+  L34 experts 256/256 | up_err=0.00010 dn_err=0.00003 | 625.9s
+[L34 DONE] up=0.00010 dn=0.00003 eval_rel_err=34.94% (638.0s)
+
+=== Layer 35/63 (model-00037-of-00065.safetensors) ===
+  L35 experts  64/256 | up_err=0.00009 dn_err=0.00002 | 160.3s
+  L35 experts 128/256 | up_err=0.00009 dn_err=0.00002 | 311.7s
+  L35 experts 192/256 | up_err=0.00009 dn_err=0.00003 | 462.9s
+  L35 experts 256/256 | up_err=0.00009 dn_err=0.00002 | 620.3s
+[L35 DONE] up=0.00009 dn=0.00002 eval_rel_err=36.06% (633.2s)
+
+=== Layer 36/63 (model-00038-of-00065.safetensors) ===
+  L36 experts  64/256 | up_err=0.00009 dn_err=0.00003 | 168.1s
+  L36 experts 128/256 | up_err=0.00009 dn_err=0.00002 | 316.4s
+  L36 experts 192/256 | up_err=0.00009 dn_err=0.00002 | 467.3s
+  L36 experts 256/256 | up_err=0.00009 dn_err=0.00002 | 625.3s
+[L36 DONE] up=0.00009 dn=0.00002 eval_rel_err=36.24% (637.3s)
+
+=== Layer 37/63 (model-00039-of-00065.safetensors) ===
+  L37 experts  64/256 | up_err=0.00010 dn_err=0.00003 | 165.9s
+  L37 experts 128/256 | up_err=0.00009 dn_err=0.00003 | 315.2s
+  L37 experts 192/256 | up_err=0.00009 dn_err=0.00003 | 469.3s
+  L37 experts 256/256 | up_err=0.00009 dn_err=0.00003 | 624.5s
+[L37 DONE] up=0.00009 dn=0.00003 eval_rel_err=36.20% (636.4s)
+
+=== Layer 38/63 (model-00040-of-00065.safetensors) ===
+  L38 experts  64/256 | up_err=0.00009 dn_err=0.00004 | 163.8s
+  L38 experts 128/256 | up_err=0.00009 dn_err=0.00003 | 317.4s
+  L38 experts 192/256 | up_err=0.00009 dn_err=0.00003 | 468.0s
+  L38 experts 256/256 | up_err=0.00009 dn_err=0.00003 | 623.2s
+[L38 DONE] up=0.00009 dn=0.00003 eval_rel_err=36.42% (637.7s)
+
+=== Layer 39/63 (model-00041-of-00065.safetensors) ===
+  L39 experts  64/256 | up_err=0.00009 dn_err=0.00002 | 161.9s
+  L39 experts 128/256 | up_err=0.00009 dn_err=0.00002 | 313.3s
+  L39 experts 192/256 | up_err=0.00009 dn_err=0.00002 | 465.0s
+  L39 experts 256/256 | up_err=0.00009 dn_err=0.00002 | 619.8s
+[L39 DONE] up=0.00009 dn=0.00002 eval_rel_err=36.73% (631.5s)
+
+=== Layer 40/63 (model-00042-of-00065.safetensors) ===
+  L40 experts  64/256 | up_err=0.00010 dn_err=0.00002 | 169.2s
+  L40 experts 128/256 | up_err=0.00009 dn_err=0.00002 | 321.8s
+  L40 experts 192/256 | up_err=0.00009 dn_err=0.00002 | 472.6s
+  L40 experts 256/256 | up_err=0.00009 dn_err=0.00002 | 625.2s
+[L40 DONE] up=0.00009 dn=0.00002 eval_rel_err=36.59% (637.5s)
+
+=== Layer 41/63 (model-00043-of-00065.safetensors) ===
+  L41 experts  64/256 | up_err=0.00009 dn_err=0.00002 | 164.0s
+  L41 experts 128/256 | up_err=0.00009 dn_err=0.00002 | 314.8s
+  L41 experts 192/256 | up_err=0.00009 dn_err=0.00002 | 466.8s
+  L41 experts 256/256 | up_err=0.00009 dn_err=0.00002 | 625.3s
+[L41 DONE] up=0.00009 dn=0.00002 eval_rel_err=36.60% (637.4s)
+
+=== Layer 42/63 (model-00044-of-00065.safetensors) ===
+  L42 experts  64/256 | up_err=0.00009 dn_err=0.00003 | 167.9s
+  L42 experts 128/256 | up_err=0.00009 dn_err=0.00002 | 321.5s
+  L42 experts 192/256 | up_err=0.00009 dn_err=0.00003 | 475.1s
+  L42 experts 256/256 | up_err=0.00009 dn_err=0.00003 | 632.7s
+[L42 DONE] up=0.00009 dn=0.00003 eval_rel_err=35.98% (646.2s)
+
+=== Layer 43/63 (model-00045-of-00065.safetensors) ===
+  L43 experts  64/256 | up_err=0.00010 dn_err=0.00002 | 166.0s
+  L43 experts 128/256 | up_err=0.00009 dn_err=0.00002 | 316.3s
+  L43 experts 192/256 | up_err=0.00010 dn_err=0.00002 | 470.4s
+  L43 experts 256/256 | up_err=0.00010 dn_err=0.00002 | 631.1s
+[L43 DONE] up=0.00010 dn=0.00002 eval_rel_err=37.08% (644.7s)
+
+=== RESTARTING AT LAYER 44 WITH HF_HUB_DISABLE_XET=1 (plain HTTPS) ===
+Datasets ready: cal=(256, 2048) (524,288 tok), eval=(64, 1024) (65,536 tok)
+Resuming from layer 44...
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00046-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00046-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00046-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00046-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00046-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+
+=== Layer 44/63 (model-00046-of-00065.safetensors) ===
+  L44 experts  64/256 | up_err=0.00009 dn_err=0.00002 | 192.7s
+  L44 experts 128/256 | up_err=0.00010 dn_err=0.00003 | 370.4s
+  L44 experts 192/256 | up_err=0.00010 dn_err=0.00002 | 543.3s
+  L44 experts 256/256 | up_err=0.00010 dn_err=0.00002 | 718.7s
+[L44 DONE] up=0.00010 dn=0.00002 eval_rel_err=38.17% (739.0s)
+
+=== Layer 45/63 (model-00047-of-00065.safetensors) ===
+  L45 experts  64/256 | up_err=0.00010 dn_err=0.00002 | 165.9s
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00048-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00048-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L45 experts 128/256 | up_err=0.00010 dn_err=0.00002 | 316.7s
+  L45 experts 192/256 | up_err=0.00010 dn_err=0.00002 | 469.2s
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00048-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L45 experts 256/256 | up_err=0.00010 dn_err=0.00002 | 639.1s
+[L45 DONE] up=0.00010 dn=0.00002 eval_rel_err=37.47% (651.9s)
+
+=== Layer 46/63 (model-00048-of-00065.safetensors) ===
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00049-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L46 experts  64/256 | up_err=0.00010 dn_err=0.00002 | 166.1s
+  L46 experts 128/256 | up_err=0.00010 dn_err=0.00002 | 322.4s
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00049-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L46 experts 192/256 | up_err=0.00010 dn_err=0.00002 | 476.0s
+  L46 experts 256/256 | up_err=0.00010 dn_err=0.00002 | 628.2s
+[L46 DONE] up=0.00010 dn=0.00002 eval_rel_err=37.14% (640.6s)
+
+=== Layer 47/63 (model-00049-of-00065.safetensors) ===
+  L47 experts  64/256 | up_err=0.00010 dn_err=0.00002 | 160.8s
+  L47 experts 128/256 | up_err=0.00010 dn_err=0.00002 | 313.4s
+  L47 experts 192/256 | up_err=0.00010 dn_err=0.00002 | 468.8s
+  L47 experts 256/256 | up_err=0.00010 dn_err=0.00002 | 632.3s
+[L47 DONE] up=0.00010 dn=0.00002 eval_rel_err=36.64% (644.8s)
+
+=== Layer 48/63 (model-00050-of-00065.safetensors) ===
+  L48 experts  64/256 | up_err=0.00011 dn_err=0.00002 | 166.5s
+  L48 experts 128/256 | up_err=0.00011 dn_err=0.00002 | 317.0s
+  L48 experts 192/256 | up_err=0.00010 dn_err=0.00002 | 469.4s
+  L48 experts 256/256 | up_err=0.00010 dn_err=0.00002 | 624.7s
+[L48 DONE] up=0.00010 dn=0.00002 eval_rel_err=36.74% (638.6s)
+
+=== Layer 49/63 (model-00051-of-00065.safetensors) ===
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00052-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L49 experts  64/256 | up_err=0.00010 dn_err=0.00002 | 165.4s
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00052-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L49 experts 128/256 | up_err=0.00010 dn_err=0.00002 | 316.6s
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00052-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L49 experts 192/256 | up_err=0.00010 dn_err=0.00002 | 468.6s
+  L49 experts 256/256 | up_err=0.00010 dn_err=0.00002 | 624.2s
+[L49 DONE] up=0.00010 dn=0.00002 eval_rel_err=36.52% (636.7s)
+
+=== Layer 50/63 (model-00052-of-00065.safetensors) ===
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00053-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L50 experts  64/256 | up_err=0.00010 dn_err=0.00002 | 163.8s
+  L50 experts 128/256 | up_err=0.00011 dn_err=0.00002 | 318.5s
+  L50 experts 192/256 | up_err=0.00010 dn_err=0.00002 | 469.8s
+  L50 experts 256/256 | up_err=0.00011 dn_err=0.00002 | 627.0s
+[L50 DONE] up=0.00011 dn=0.00002 eval_rel_err=36.47% (640.3s)
+
+=== Layer 51/63 (model-00053-of-00065.safetensors) ===
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00054-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L51 experts  64/256 | up_err=0.00010 dn_err=0.00001 | 159.4s
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00054-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L51 experts 128/256 | up_err=0.00010 dn_err=0.00001 | 312.2s
+  L51 experts 192/256 | up_err=0.00010 dn_err=0.00001 | 466.1s
+  L51 experts 256/256 | up_err=0.00011 dn_err=0.00001 | 622.2s
+[L51 DONE] up=0.00011 dn=0.00001 eval_rel_err=37.66% (634.0s)
+
+=== Layer 52/63 (model-00054-of-00065.safetensors) ===
+  L52 experts  64/256 | up_err=0.00011 dn_err=0.00002 | 164.6s
+  L52 experts 128/256 | up_err=0.00011 dn_err=0.00002 | 317.4s
+  L52 experts 192/256 | up_err=0.00011 dn_err=0.00002 | 471.7s
+  L52 experts 256/256 | up_err=0.00011 dn_err=0.00002 | 646.0s
+[L52 DONE] up=0.00011 dn=0.00002 eval_rel_err=37.44% (658.0s)
+
+=== Layer 53/63 (model-00055-of-00065.safetensors) ===
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00056-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L53 experts  64/256 | up_err=0.00014 dn_err=0.00001 | 165.7s
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00056-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L53 experts 128/256 | up_err=0.00013 dn_err=0.00001 | 315.7s
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00056-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L53 experts 192/256 | up_err=0.00013 dn_err=0.00001 | 468.9s
+  L53 experts 256/256 | up_err=0.00013 dn_err=0.00001 | 627.5s
+[L53 DONE] up=0.00013 dn=0.00001 eval_rel_err=37.86% (640.5s)
+
+=== Layer 54/63 (model-00056-of-00065.safetensors) ===
+  L54 experts  64/256 | up_err=0.00011 dn_err=0.00001 | 166.2s
+  L54 experts 128/256 | up_err=0.00011 dn_err=0.00001 | 318.5s
+  L54 experts 192/256 | up_err=0.00011 dn_err=0.00001 | 471.1s
+  L54 experts 256/256 | up_err=0.00012 dn_err=0.00001 | 630.1s
+[L54 DONE] up=0.00012 dn=0.00001 eval_rel_err=35.89% (643.7s)
+
+=== Layer 55/63 (model-00057-of-00065.safetensors) ===
+  L55 experts  64/256 | up_err=0.00011 dn_err=0.00001 | 161.6s
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00058-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00058-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L55 experts 128/256 | up_err=0.00011 dn_err=0.00001 | 314.9s
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00058-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L55 experts 192/256 | up_err=0.00011 dn_err=0.00001 | 468.9s
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00058-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+  L55 experts 256/256 | up_err=0.00012 dn_err=0.00001 | 624.8s
+[L55 DONE] up=0.00012 dn=0.00001 eval_rel_err=38.96% (636.8s)
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00058-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+Error while downloading from https://huggingface.co/Amazon-FMR/Ergo-bf16/resolve/main/model-00058-of-00065.safetensors: The read operation timed out
+Trying to resume download...
+
+=== Layer 56/63 (model-00058-of-00065.safetensors) ===
+  L56 experts  64/256 | up_err=0.00012 dn_err=0.00001 | 167.7s
+  L56 experts 128/256 | up_err=0.00012 dn_err=0.00001 | 321.8s
+  L56 experts 192/256 | up_err=0.00013 dn_err=0.00001 | 479.1s
+  L56 experts 256/256 | up_err=0.00012 dn_err=0.00001 | 636.1s
+[L56 DONE] up=0.00012 dn=0.00001 eval_rel_err=40.45% (649.2s)
+
+=== Layer 57/63 (model-00059-of-00065.safetensors) ===
+  L57 experts  64/256 | up_err=0.00011 dn_err=0.00002 | 164.7s
+  L57 experts 128/256 | up_err=0.00011 dn_err=0.00001 | 315.6s
+  L57 experts 192/256 | up_err=0.00011 dn_err=0.00001 | 470.0s
+  L57 experts 256/256 | up_err=0.00012 dn_err=0.00001 | 632.9s
+[L57 DONE] up=0.00012 dn=0.00001 eval_rel_err=40.96% (645.9s)
+
+=== Layer 58/63 (model-00060-of-00065.safetensors) ===
+  L58 experts  64/256 | up_err=0.00013 dn_err=0.00001 | 165.6s
+  L58 experts 128/256 | up_err=0.00013 dn_err=0.00001 | 317.8s
+  L58 experts 192/256 | up_err=0.00012 dn_err=0.00001 | 470.3s
+  L58 experts 256/256 | up_err=0.00012 dn_err=0.00001 | 627.4s
+[L58 DONE] up=0.00012 dn=0.00001 eval_rel_err=39.75% (641.1s)
+
+=== Layer 59/63 (model-00061-of-00065.safetensors) ===
+  L59 experts  64/256 | up_err=0.00012 dn_err=0.00001 | 161.0s
+  L59 experts 128/256 | up_err=0.00013 dn_err=0.00001 | 317.1s
+  L59 experts 192/256 | up_err=0.00013 dn_err=0.00001 | 467.0s
+  L59 experts 256/256 | up_err=0.00012 dn_err=0.00001 | 620.3s
+[L59 DONE] up=0.00012 dn=0.00001 eval_rel_err=42.72% (632.9s)
+
+=== Layer 60/63 (model-00062-of-00065.safetensors) ===
+  L60 experts  64/256 | up_err=0.00012 dn_err=0.00001 | 166.0s
+  L60 experts 128/256 | up_err=0.00011 dn_err=0.00001 | 316.7s
+  L60 experts 192/256 | up_err=0.00011 dn_err=0.00001 | 468.0s
+  L60 experts 256/256 | up_err=0.00012 dn_err=0.00001 | 622.9s
+[L60 DONE] up=0.00012 dn=0.00001 eval_rel_err=41.92% (635.1s)
+
+=== Layer 61/63 (model-00063-of-00065.safetensors) ===
+  L61 experts  64/256 | up_err=0.00011 dn_err=0.00001 | 167.0s
+  L61 experts 128/256 | up_err=0.00010 dn_err=0.00001 | 317.2s
+  L61 experts 192/256 | up_err=0.00010 dn_err=0.00001 | 467.9s
+  L61 experts 256/256 | up_err=0.00010 dn_err=0.00001 | 622.7s
+[L61 DONE] up=0.00010 dn=0.00001 eval_rel_err=33.04% (635.5s)
+
+=== Layer 62/63 (model-00064-of-00065.safetensors) ===
+  L62 experts  64/256 | up_err=0.00009 dn_err=0.00001 | 167.2s
+  L62 experts 128/256 | up_err=0.00009 dn_err=0.00001 | 319.4s
+  L62 experts 192/256 | up_err=0.00009 dn_err=0.00001 | 469.8s
+  L62 experts 256/256 | up_err=0.00009 dn_err=0.00001 | 624.9s
+[L62 DONE] up=0.00009 dn=0.00001 eval_rel_err=12.77% (637.4s)
+
+=== Layer 63/63 (model-00065-of-00065.safetensors) ===
+  L63 experts  64/256 | up_err=0.00009 dn_err=0.00001 | 160.2s
+  L63 experts 128/256 | up_err=0.00008 dn_err=0.00001 | 311.3s
+  L63 experts 192/256 | up_err=0.00008 dn_err=0.00001 | 462.1s
+  L63 experts 256/256 | up_err=0.00008 dn_err=0.00001 | 617.7s
+[L63 DONE] up=0.00008 dn=0.00001 eval_rel_err=8.55% (629.8s)
+
+=== Computing Final Exact 262,144-Vocab FP64 KL vs Ergo-bf16 Gold ===
+{
+  "overall": {
+    "tokens": 65472,
+    "kl": 0.005302893444578844,
+    "rev_kl": 0.005284943487428364,
+    "top1_agree": 0.9725073313782991,
+    "top5_agree": 0.9999236314760508,
+    "ppl_gold": 5.543446124026216,
+    "ppl_quant": 5.544481700304527,
+    "delta_ppl_pct": 0.018681092142691647
+  },
+  "domains": {
+    "c4": {
+      "tokens": 16368,
+      "kl": 0.007550344407417396,
+      "rev_kl": 0.0075776072458056416,
+      "top1_agree": 0.9593108504398827,
+      "top5_agree": 0.9998167155425219,
+      "ppl_gold": 11.512562490399853,
+      "ppl_quant": 11.52271873820599,
+      "delta_ppl_pct": 0.08821882890630572
+    },
+    "code": {
+      "tokens": 16368,
+      "kl": 0.003262652569618844,
+      "rev_kl": 0.003164652210754316,
+      "top1_agree": 0.9871700879765396,
+      "top5_agree": 0.9999389051808406,
+      "ppl_gold": 1.8053098281247024,
+      "ppl_quant": 1.8073572559054345,
+      "delta_ppl_pct": 0.11341143491467864
+    },
+    "technical": {
+      "tokens": 16368,
+      "kl": 0.004714392744060889,
+      "rev_kl": 0.004702984670953539,
+      "top1_agree": 0.9709188660801564,
+      "top5_agree": 0.9999389051808406,
+      "ppl_gold": 9.563714278413778,
+      "ppl_quant": 9.55875592328117,
+      "delta_ppl_pct": -0.051845496302616034
+    },
+    "wiki": {
+      "tokens": 16368,
+      "kl": 0.005684184057218243,
+      "rev_kl": 0.005694529822199959,
+      "top1_agree": 0.9726295210166178,
+      "top5_agree": 1.0,
+      "ppl_gold": 4.750824465257818,
+      "ppl_quant": 4.747265019290855,
+      "delta_ppl_pct": -0.07492270011222324
+    }
+  }
+}
+
+ALL DONE! Output size: 678.26 GiB in /mnt/nvme8tb/ergo-quant/run-5bpw/out

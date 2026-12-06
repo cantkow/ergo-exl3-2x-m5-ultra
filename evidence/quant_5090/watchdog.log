@@ -1,0 +1,52 @@
+[2026-12-05 11:03:37 UTC] WATCHDOG STARTED (pid=4140457, interval=60s, stall_limit=420s)
+[2026-12-05 11:05:38 UTC] OK next_layer=0 qpid=3295400 ppid=4135117 log_age=25s gpu_pwr=343W cached_shards=2
+[2026-12-05 11:09:01 UTC] WATCHDOG STARTED (pid=4164022, interval=60s, stall_limit=420s)
+[2026-12-05 11:09:12 UTC] WATCHDOG STARTED (pid=4164611, interval=60s, stall_limit=420s)
+[2026-12-05 11:10:12 UTC] OK next_layer=44 qpid=3295400 ppid=4135117 log_age=121s gpu_pwr=442W cached_shards=3
+[2026-12-05 11:15:13 UTC] OK next_layer=45 qpid=3295400 ppid=4135117 log_age=33s gpu_pwr=439W cached_shards=2
+[2026-12-05 11:20:13 UTC] OK next_layer=45 qpid=3295400 ppid=4135117 log_age=17s gpu_pwr=491W cached_shards=3
+[2026-12-05 11:25:13 UTC] OK next_layer=45 qpid=3295400 ppid=4135117 log_age=6s gpu_pwr=475W cached_shards=3
+[2026-12-05 11:30:14 UTC] OK next_layer=46 qpid=3295400 ppid=4135117 log_age=109s gpu_pwr=487W cached_shards=2
+[2026-12-05 11:35:14 UTC] OK next_layer=46 qpid=3295400 ppid=4135117 log_age=29s gpu_pwr=446W cached_shards=3
+[2026-12-05 11:40:14 UTC] OK next_layer=47 qpid=3295400 ppid=4135117 log_age=55s gpu_pwr=441W cached_shards=2
+[2026-12-05 11:45:15 UTC] OK next_layer=47 qpid=3295400 ppid=4135117 log_age=43s gpu_pwr=497W cached_shards=2
+[2026-12-05 11:50:15 UTC] OK next_layer=47 qpid=3295400 ppid=4135117 log_age=11s gpu_pwr=64W cached_shards=3
+[2026-12-05 11:55:15 UTC] OK next_layer=48 qpid=3295400 ppid=4135117 log_age=133s gpu_pwr=385W cached_shards=2
+[2026-12-05 12:00:16 UTC] OK next_layer=48 qpid=3295400 ppid=4135117 log_age=131s gpu_pwr=472W cached_shards=3
+[2026-12-05 12:05:16 UTC] OK next_layer=49 qpid=3295400 ppid=4135117 log_age=80s gpu_pwr=481W cached_shards=2
+[2026-12-05 12:10:16 UTC] OK next_layer=49 qpid=3295400 ppid=1697609 log_age=79s gpu_pwr=480W cached_shards=2
+[2026-12-05 12:15:17 UTC] OK next_layer=50 qpid=3295400 ppid=1697609 log_age=37s gpu_pwr=426W cached_shards=2
+[2026-12-05 12:20:17 UTC] OK next_layer=50 qpid=3295400 ppid=1697609 log_age=31s gpu_pwr=479W cached_shards=2
+[2026-12-05 12:25:17 UTC] OK next_layer=51 qpid=3295400 ppid=1697609 log_age=70s gpu_pwr=500W cached_shards=2
+[2026-12-05 12:30:17 UTC] OK next_layer=51 qpid=3295400 ppid=1779978 log_age=134s gpu_pwr=494W cached_shards=2
+[2026-12-05 12:35:18 UTC] OK next_layer=52 qpid=3295400 ppid=1779978 log_age=99s gpu_pwr=462W cached_shards=2
+[2026-12-05 12:40:18 UTC] OK next_layer=52 qpid=3295400 ppid=1779978 log_age=82s gpu_pwr=507W cached_shards=2
+[2026-12-05 12:45:18 UTC] OK next_layer=53 qpid=3295400 ppid=1779978 log_age=28s gpu_pwr=473W cached_shards=2
+[2026-12-05 12:50:19 UTC] OK next_layer=53 qpid=3295400 ppid=1779978 log_age=13s gpu_pwr=453W cached_shards=2
+[2026-12-05 12:55:19 UTC] OK next_layer=53 qpid=3295400 ppid=1779978 log_age=1s gpu_pwr=157W cached_shards=3
+[2026-12-05 13:00:19 UTC] OK next_layer=54 qpid=3295400 ppid=1779978 log_age=18s gpu_pwr=513W cached_shards=2
+[2026-12-05 13:05:20 UTC] OK next_layer=54 qpid=3295400 ppid=1779978 log_age=14s gpu_pwr=493W cached_shards=3
+[2026-12-05 13:10:20 UTC] OK next_layer=55 qpid=3295400 ppid=2669846 log_age=129s gpu_pwr=510W cached_shards=2
+[2026-12-05 13:15:20 UTC] OK next_layer=55 qpid=3295400 ppid=2669846 log_age=114s gpu_pwr=465W cached_shards=2
+[2026-12-05 13:20:21 UTC] OK next_layer=56 qpid=3295400 ppid=2669846 log_age=93s gpu_pwr=7W cached_shards=2
+[2026-12-05 13:25:21 UTC] OK next_layer=56 qpid=3295400 ppid=2669846 log_age=132s gpu_pwr=5W cached_shards=2
+[2026-12-05 13:30:21 UTC] OK next_layer=56 qpid=3295400 ppid=2669846 log_age=98s gpu_pwr=505W cached_shards=4
+[2026-12-05 13:35:21 UTC] OK next_layer=56 qpid=3295400 ppid=2669846 log_age=86s gpu_pwr=474W cached_shards=4
+[2026-12-05 13:40:22 UTC] OK next_layer=57 qpid=3295400 ppid=2669846 log_age=40s gpu_pwr=414W cached_shards=4
+[2026-12-05 13:45:22 UTC] OK next_layer=57 qpid=3295400 ppid=2669846 log_age=35s gpu_pwr=387W cached_shards=5
+[2026-12-05 13:50:22 UTC] OK next_layer=58 qpid=3295400 ppid=2669846 log_age=146s gpu_pwr=499W cached_shards=4
+[2026-12-05 13:55:23 UTC] OK next_layer=58 qpid=3295400 ppid=2669846 log_age=128s gpu_pwr=502W cached_shards=5
+[2026-12-05 14:00:23 UTC] OK next_layer=59 qpid=3295400 ppid=2669846 log_age=93s gpu_pwr=419W cached_shards=4
+[2026-12-05 14:05:23 UTC] OK next_layer=59 qpid=3295400 ppid=2669846 log_age=76s gpu_pwr=456W cached_shards=4
+[2026-12-05 14:10:23 UTC] OK next_layer=60 qpid=3295400 ppid=2669846 log_age=48s gpu_pwr=502W cached_shards=3
+[2026-12-05 14:15:24 UTC] OK next_layer=60 qpid=3295400 ppid=2669846 log_age=32s gpu_pwr=448W cached_shards=3
+[2026-12-05 14:20:24 UTC] OK next_layer=61 qpid=3295400 ppid=2669846 log_age=1s gpu_pwr=284W cached_shards=2
+[2026-12-05 14:25:24 UTC] OK next_layer=61 qpid=3295400 ppid=2669846 log_age=134s gpu_pwr=420W cached_shards=2
+[2026-12-05 14:30:25 UTC] OK next_layer=61 qpid=3295400 ppid=286878 log_age=135s gpu_pwr=421W cached_shards=3
+[2026-12-05 14:35:25 UTC] OK next_layer=62 qpid=3295400 ppid=286878 log_age=87s gpu_pwr=405W cached_shards=2
+[2026-12-05 14:40:25 UTC] OK next_layer=62 qpid=3295400 ppid=286878 log_age=84s gpu_pwr=440W cached_shards=3
+[2026-12-05 14:45:26 UTC] OK next_layer=63 qpid=3295400 ppid=286878 log_age=45s gpu_pwr=511W cached_shards=2
+[2026-12-05 14:50:26 UTC] OK next_layer=63 qpid=3295400 ppid=done log_age=44s gpu_pwr=474W cached_shards=2
+[2026-12-05 14:55:26 UTC] OK next_layer=64 qpid=3295400 ppid=done log_age=163s gpu_pwr=106W cached_shards=1
+[2026-12-05 15:00:26 UTC] OK next_layer=64 qpid=3295400 ppid=done log_age=463s gpu_pwr=107W cached_shards=1
+[2026-12-05 15:01:26 UTC] COMPLETE: eval_report.json detected! Watchdog exiting cleanly.

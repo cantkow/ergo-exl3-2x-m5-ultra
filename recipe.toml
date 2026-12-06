@@ -1,0 +1,62 @@
+# Defaults for serving Amazon Ergo (1.1T / 55B active, EXL3 mul1 5.0 bpw) across two 512 GB Apple M5 Ultra
+# Mac Studios over Thunderbolt 5 RDMA (MCDMA). Copy local.example.toml -> local.toml to override locally.
+
+[model]
+# Hessian-calibrated EXL3 (mul1 codebook, 5.0 bpw routed experts + untouched native BF16/F32 non-MoE tensors)
+# quantized directly from Amazon-FMR/Ergo-bf16 (~678 GiB total, ~339 GiB/Mac under hybrid TP=2 + EP=2).
+# Also supports official Amazon-FMR/Ergo MXFP4 (~583 GiB total, ~292 GiB/Mac) via the same native engine.
+repo = "BobClawblaw/Ergo-EXL3-5.0bpw"
+revision = ""
+served_name = "amazon-ergo"
+model_dir = ""                   # local checkpoint directory on BOTH Macs (same path, or set peer_model_dir)
+
+# Official Amazon Ergo DSpark speculative drafter (5 Qwen3 layers, block_size=8, 5 residual taps, 6.48 GB BF16).
+dspark_repo = "Amazon-FMR/Ergo-dspark"
+dspark_revision = ""
+drafter_dir = ""
+
+[engine]
+tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
+tensorfold_branch = "ergo-metal-rdma"
+tensorfold_sha = "7a7d02cfb7ede4c510fcaaee272cb53a3490d539"
+tensorfold_src = "~/github/Tensorfold-ergo"
+zig = "~/.local/bin/zig"
+zig_cpu = "native"
+binary = ""
+
+[cluster]
+# Two 512 GB M5 Ultra Mac Studios connected over Thunderbolt 5 RDMA (MCDMA).
+rank0_host = "127.0.0.1"
+rank1_ssh = "mac-rank1.local"
+rdma_device = "rdma_en3"
+rdma_iface = "en3"
+rank0_rdma_ip = "192.0.2.1"
+rank1_rdma_ip = "192.0.2.2"
+rdma_port = 7490
+rdma_name = "ergo-rdma"
+mcdma_lib = "~/github/MCDMA/build/rpc/libmcdma-fabric.dylib"
+peer_model_dir = ""              # empty reuses model_dir on rank 1
+peer_drafter_dir = ""            # empty reuses drafter_dir on rank 1
+peer_binary = ""                 # empty syncs rank 0's tensorfold-native to rank 1
+
+[local]
+host = "127.0.0.1"
+port = 8888
+hf_cache = "~/.cache/huggingface"
+tf_cache = "~/.cache/tensorfold-ergo-2x-m5-ultra"
+
+[serve]
+profile = "chat"                 # chat (DSpark drafts when enabled) | reference (--no-drafts)
+context = 131072                 # up to 1,048,576 supported (only 16 global layers grow with context)
+parallel = 2                     # concurrent streams (up to 16 supported)
+drafts = true                    # Amazon-FMR/Ergo-dspark speculative drafter
+thinking = true                  # Ergo reasons by default (<ctrl1>...<ctrl2>)
+max_tokens = 32768
+temperature = "0"                # native Ergo engine is greedy-only
+keep_warm = 900
+dashboard = false
+api_key = ""
+extra_args = ""
+extra_env = ""
+wired_limit_mb = 471040          # 460 GiB minimum on both 512 GB M5 Ultras (491520 / 480 GiB tested)
+memory_margin_gib = 16

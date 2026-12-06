@@ -1,0 +1,17 @@
+# Copy to local.toml (git-ignored) and edit for your two 512 GB M5 Ultra Mac Studios.
+
+[model]
+model_dir = "/path/to/Ergo-EXL3-5.0bpw"
+drafter_dir = "/path/to/Ergo-dspark"
+
+[cluster]
+rank1_ssh = "mac-rank1.local"
+rdma_device = "rdma_en3"
+rdma_iface = "en3"
+rank0_rdma_ip = "192.0.2.1"
+rank1_rdma_ip = "192.0.2.2"
+mcdma_lib = "~/github/MCDMA/build/rpc/libmcdma-fabric.dylib"
+
+[local]
+host = "127.0.0.1"
+port = 8888

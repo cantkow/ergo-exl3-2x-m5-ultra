@@ -1,0 +1,78 @@
+[11:02:16] START model-00048-of-00065.safetensors
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:03:06] RETRY model-00048-of-00065.safetensors (resuming from 281631235 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:03:28] RETRY model-00048-of-00065.safetensors (resuming from 302434306 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:03:51] RETRY model-00048-of-00065.safetensors (resuming from 322468139 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:04:27] RETRY model-00048-of-00065.safetensors (resuming from 582618404 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:06:49] RETRY model-00048-of-00065.safetensors (resuming from 3717681096 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:07:11] RETRY model-00048-of-00065.safetensors (resuming from 3732154864 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:07:46] RETRY model-00048-of-00065.safetensors (resuming from 3960729124 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:08:08] RETRY model-00048-of-00065.safetensors (resuming from 3970581655 bytes)
+[11:16:15] DONE  model-00048-of-00065.safetensors (33325 MiB in 839s)
+[11:16:15] START model-00049-of-00065.safetensors
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:19:18] RETRY model-00049-of-00065.safetensors (resuming from 4497648258 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:19:40] RETRY model-00049-of-00065.safetensors (resuming from 4510998571 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:20:03] RETRY model-00049-of-00065.safetensors (resuming from 4515866269 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:20:25] RETRY model-00049-of-00065.safetensors (resuming from 4534645567 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:21:01] RETRY model-00049-of-00065.safetensors (resuming from 4789879524 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:24:58] RETRY model-00049-of-00065.safetensors (resuming from 11791290179 bytes)
+[11:32:05] DONE  model-00049-of-00065.safetensors (33325 MiB in 950s)
+[11:32:05] START model-00050-of-00065.safetensors
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:36:13] RETRY model-00050-of-00065.safetensors (resuming from 4751721053 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:37:39] RETRY model-00050-of-00065.safetensors (resuming from 5606756561 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:38:15] RETRY model-00050-of-00065.safetensors (resuming from 5946722889 bytes)
+[11:46:34] DONE  model-00050-of-00065.safetensors (33325 MiB in 869s)
+[11:46:34] START model-00051-of-00065.safetensors
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:46:54] RETRY model-00051-of-00065.safetensors (resuming from 14643634 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:47:17] RETRY model-00051-of-00065.safetensors (resuming from 28826002 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:48:39] RETRY model-00051-of-00065.safetensors (resuming from 2085024991 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[11:49:15] RETRY model-00051-of-00065.safetensors (resuming from 2128592574 bytes)
+[12:01:00] DONE  model-00051-of-00065.safetensors (33325 MiB in 866s)
+[12:01:00] START model-00052-of-00065.safetensors
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[12:06:22] RETRY model-00052-of-00065.safetensors (resuming from 12316362040 bytes)
+curl: (28) Operation too slow. Less than 2000000 bytes/sec transferred the last 20 seconds
+[12:08:29] RETRY model-00052-of-00065.safetensors (resuming from 14897441685 bytes)
+[12:08:57] START model-00053-of-00065.safetensors
+[12:23:30] DONE  model-00053-of-00065.safetensors (33325 MiB in 873s)
+[12:23:30] START model-00054-of-00065.safetensors
+[12:29:07] START model-00055-of-00065.safetensors
+[12:41:29] DONE  model-00055-of-00065.safetensors (33325 MiB in 742s)
+[12:41:29] START model-00056-of-00065.safetensors
+[12:53:43] DONE  model-00056-of-00065.safetensors (33325 MiB in 734s)
+[12:53:43] START model-00057-of-00065.safetensors
+[13:08:52] START model-00059-of-00065.safetensors
+[13:19:25] DONE  model-00059-of-00065.safetensors (33325 MiB in 633s)
+[13:19:25] START model-00060-of-00065.safetensors
+[13:28:33] DONE  model-00060-of-00065.safetensors (33325 MiB in 548s)
+[13:28:33] START model-00061-of-00065.safetensors
+[13:37:10] DONE  model-00061-of-00065.safetensors (33325 MiB in 517s)
+[13:37:10] START model-00062-of-00065.safetensors
+[13:45:14] DONE  model-00062-of-00065.safetensors (33325 MiB in 484s)
+[13:45:14] START model-00063-of-00065.safetensors
+[13:52:27] DONE  model-00063-of-00065.safetensors (33325 MiB in 433s)
+[13:52:27] START model-00064-of-00065.safetensors
+curl: (28) Operation too slow. Less than 500000 bytes/sec transferred the last 30 seconds
+[14:09:05] RETRY model-00064-of-00065.safetensors (resuming from 12783775828 bytes)
+[14:28:48] START model-00065-of-00065.safetensors
+ALL SHARDS DOWNLOADED
