@@ -18,7 +18,7 @@ drafter_dir = ""
 [engine]
 tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
 tensorfold_branch = "ergo-metal-showcase"
-tensorfold_sha = "f870e3fbcaf5b07d606b36e35dea03ed75005bf1"
+tensorfold_sha = "3f6c935800c77d16a7245ab22ba5daba38205a87"
 tensorfold_src = "~/github/Tensorfold-ergo-wt"
 zig = "~/.local/bin/zig"
 zig_cpu = "native"
