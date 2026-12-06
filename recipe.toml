@@ -17,9 +17,9 @@ drafter_dir = ""
 
 [engine]
 tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
-tensorfold_branch = "ergo-metal-rdma"
-tensorfold_sha = "7a7d02cfb7ede4c510fcaaee272cb53a3490d539"
-tensorfold_src = "~/github/Tensorfold-ergo"
+tensorfold_branch = "ergo-metal-showcase"
+tensorfold_sha = "4984a6cd55dbe73e11a3fe9b74dd1b230f3a279d"
+tensorfold_src = "~/github/Tensorfold-ergo-wt"
 zig = "~/.local/bin/zig"
 zig_cpu = "native"
 binary = ""
@@ -52,7 +52,7 @@ parallel = 2                     # concurrent streams (up to 16 supported)
 drafts = true                    # Amazon-FMR/Ergo-dspark speculative drafter
 thinking = true                  # Ergo reasons by default (<ctrl1>...<ctrl2>)
 max_tokens = 32768
-temperature = "0"                # native Ergo engine is greedy-only
+temperature = "0"                # default greedy; full 2-Mac sampling (temperature/top_p/top_k/min_p/seed) supported
 keep_warm = 900
 dashboard = false
 api_key = ""

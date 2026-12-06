@@ -46,12 +46,20 @@ class TestRecipeConfig(unittest.TestCase):
         cfg = Config.load()
         self.assertTrue(_resolve_binary(cfg).endswith("/zig-out/native/bin/tensorfold-native"))
 
-    def test_validate_rejects_nonzero_temperature(self) -> None:
+    def test_validate_temperature_bounds(self) -> None:
         cfg = Config.load()
         cfg.raw["serve"]["temperature"] = "0.7"
+        self.assertEqual(cfg.validate(), [])
+
+        cfg.raw["serve"]["temperature"] = "-0.5"
         errs = cfg.validate()
         self.assertEqual(len(errs), 1)
-        self.assertIn("greedy-only", errs[0])
+        self.assertIn("temperature", errs[0])
+
+        cfg.raw["serve"]["temperature"] = "not-a-number"
+        errs = cfg.validate()
+        self.assertEqual(len(errs), 1)
+        self.assertIn("temperature", errs[0])
 
 
 if __name__ == "__main__":

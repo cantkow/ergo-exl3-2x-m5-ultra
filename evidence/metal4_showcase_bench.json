@@ -1,0 +1,54 @@
+{
+  "schema": "ergo-metal4-showcase-v1",
+  "date": "2026-12-05",
+  "hardware": {
+    "cluster": "2x Apple M5 Ultra Mac Studio (512 GB unified memory each)",
+    "interconnect": "Thunderbolt 5 RDMA (MCDMA, rdma_en3)",
+    "wired_per_mac_gib": 356.5,
+    "wired_limit_mb": 491520
+  },
+  "engine": {
+    "tensorfold_branch": "ergo-metal-showcase",
+    "tensorfold_sha": "4984a6cd55dbe73e11a3fe9b74dd1b230f3a279d",
+    "command_queue": "MTL4CommandQueue",
+    "rdma_seams": "async posted/landed MTLSharedEvent pipelining + atomic-coherent peer reads",
+    "prompt_rows": 1024,
+    "context_window": 131072,
+    "parallel_streams": 2,
+    "drafter": "Amazon-FMR/Ergo-dspark (5-layer Qwen3, block_size=8, sample_from_anchor=true)"
+  },
+  "calibration": {
+    "window_1_to_8_ms": [70.2, 81.9, 85.0, 93.1, 96.3, 104.0, 107.7, 114.7],
+    "dspark_step_ms": 0.40
+  },
+  "cold_prefill": {
+    "2.8k_tokens": { "prompt_tokens": 2835, "cached_tokens": 0, "ttft_s": 5.967, "prefill_tok_s": 475.1 },
+    "5.8k_tokens": { "prompt_tokens": 5835, "cached_tokens": 0, "ttft_s": 12.055, "prefill_tok_s": 484.0 },
+    "14.8k_tokens": { "prompt_tokens": 14836, "cached_tokens": 0, "ttft_s": 31.218, "prefill_tok_s": 475.2 }
+  },
+  "warm_prompt_cache": {
+    "turn1_cold_prompt_tokens": 2394,
+    "turn1_cold_ttft_s": 5.197,
+    "turn2_warm_prompt_tokens": 2395,
+    "turn2_warm_cached_tokens": 2373,
+    "turn2_warm_ttft_s": 0.283,
+    "ttft_speedup": 18.4
+  },
+  "decode_dspark": {
+    "btrees_128": { "completion_tokens": 128, "rounds": 42, "accepted": 86, "proposed": 198, "decode_tok_s": 23.22 },
+    "code_256": { "completion_tokens": 256, "decode_tok_s": 20.58 },
+    "quicksort_256": { "completion_tokens": 256, "decode_tok_s": 20.29 },
+    "thinking_256": { "completion_tokens": 256, "rounds": 94, "accepted": 162, "proposed": 354, "decode_tok_s": 19.68 },
+    "xgrammar_json_schema": { "completion_tokens": 34, "decode_tok_s": 35.18, "valid_json": true },
+    "concurrent_2_stream_batch": { "tok1": 128, "tok2": 128, "wall_s": 14.50, "aggregate_tok_s": 17.66 }
+  },
+  "capabilities_verified": {
+    "greedy_only": false,
+    "full_2mac_sampling_deterministic_seed": true,
+    "penalties": true,
+    "xgrammar_json_schema": true,
+    "tool_choice_required": true,
+    "prompt_cache_with_dspark": true,
+    "concurrent_streams": 2
+  }
+}

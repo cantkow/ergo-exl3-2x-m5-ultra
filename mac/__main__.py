@@ -104,6 +104,10 @@ def cmd_validate(cfg: Config) -> int:
     return 0
 
 
+def _lib_dir(binary: str) -> Path:
+    return Path(binary).resolve().parent.parent / "lib"
+
+
 def cmd_build(cfg: Config) -> int:
     src = Path(cfg.raw["engine"]["tensorfold_src"]).expanduser()
     zig = str(Path(cfg.raw["engine"]["zig"]).expanduser())
@@ -113,9 +117,17 @@ def cmd_build(cfg: Config) -> int:
     peer = cfg.raw["cluster"]["rank1_ssh"]
     peer_bin = cfg.raw["cluster"]["peer_binary"] or binary
     peer_dir = str(Path(peer_bin).parent)
-    _ssh(peer, f"mkdir -p {shlex.quote(peer_dir)}")
+    # Remove Mach-O targets before scp; in-place overwrite on macOS invalidates code-signature pages (SIGKILL).
+    _ssh(peer, f"mkdir -p {shlex.quote(peer_dir)} && rm -f {shlex.quote(peer_bin)}")
     subprocess.run(["scp", "-4", "-q", binary, f"{peer}:{peer_bin}"], check=True)
     print(f"Synced {binary} -> {peer}:{peer_bin}")
+    grammar_lib = _lib_dir(binary) / "libtfgrammar.dylib"
+    if grammar_lib.is_file():
+        peer_lib_dir = str(Path(peer_bin).parent.parent / "lib")
+        peer_lib = f"{peer_lib_dir}/libtfgrammar.dylib"
+        _ssh(peer, f"mkdir -p {shlex.quote(peer_lib_dir)} && rm -f {shlex.quote(peer_lib)}")
+        subprocess.run(["scp", "-4", "-q", str(grammar_lib), f"{peer}:{peer_lib}"], check=True)
+        print(f"Synced {grammar_lib} -> {peer}:{peer_lib}")
     return 0
 
 
@@ -145,7 +157,10 @@ def cmd_up(cfg: Config) -> int:
     # Start rank 1 on peer via an attached SSH session (macOS drops Local Network RDMA packets for detached nohup)
     r1_log = cfg.tf_cache() / "rank1.log"
     r1_pid = cfg.tf_cache() / "rank1_ssh.pid"
-    r1_cmd = " ".join(shlex.quote(x) for x in _serve_cmd(cfg, peer_bin, m1, str(r1), 1))
+    peer_lib_dir = str(Path(peer_bin).parent.parent / "lib")
+    r1_cmd = f"DYLD_LIBRARY_PATH={shlex.quote(peer_lib_dir)} " + " ".join(
+        shlex.quote(x) for x in _serve_cmd(cfg, peer_bin, m1, str(r1), 1)
+    )
     with open(r1_log, "wb") as lf1:
         p1 = subprocess.Popen(
             ["ssh", "-4", "-o", "BatchMode=yes", peer, r1_cmd],
@@ -159,8 +174,19 @@ def cmd_up(cfg: Config) -> int:
 
     r0_log = cfg.tf_cache() / "rank0.log"
     r0_pid = cfg.tf_cache() / "rank0.pid"
+    env0 = dict(os.environ)
+    lib0 = _lib_dir(binary)
+    if lib0.is_dir():
+        prev = env0.get("DYLD_LIBRARY_PATH", "")
+        env0["DYLD_LIBRARY_PATH"] = f"{lib0}:{prev}" if prev else str(lib0)
     with open(r0_log, "wb") as lf:
-        p = subprocess.Popen(_serve_cmd(cfg, binary, m0, str(r0), 0), stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)
+        p = subprocess.Popen(
+            _serve_cmd(cfg, binary, m0, str(r0), 0),
+            env=env0,
+            stdout=lf,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
     r0_pid.write_text(f"{p.pid}\n")
 
     url = f"http://{cfg.raw['local']['host']}:{cfg.raw['local']['port']}/v1/models"

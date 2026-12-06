@@ -131,8 +131,13 @@ class Config:
     def validate(self) -> list[str]:
         errs: list[str] = []
         s = self.raw["serve"]
-        if str(s["temperature"]) != "0":
-            errs.append("serve.temperature must be '0' (native Ergo Metal engine is greedy-only)")
+        try:
+            temp = float(s["temperature"])
+        except (TypeError, ValueError):
+            errs.append("serve.temperature must be a non-negative number")
+        else:
+            if not (0.0 <= temp <= 2.0):
+                errs.append("serve.temperature must be between 0.0 and 2.0")
         if not (1 <= int(s["context"]) <= 1_048_576):
             errs.append("serve.context must be between 1 and 1,048,576")
         if not (1 <= int(s["parallel"]) <= 16):
