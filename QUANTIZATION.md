@@ -1,6 +1,6 @@
 # Quantizing Amazon Ergo (1.1T / 55B Active) from BF16 to EXL3 `mul1` 5.0 bpw on a Single RTX 5090
 
-This document records the complete scientific methodology, mathematical formulation, hardware telemetry, per-layer error dynamics, operational lessons, and reproducible scripts used to quantize [`Amazon-FMR/Ergo-bf16`](https://huggingface.co/Amazon-FMR/Ergo-bf16) (`2.06 TiB`, 64 layers, 1.1T total parameters) into **`BobClawblaw/Ergo-EXL3-5.0bpw`** (`678.26 GiB`, 65 shards) on a **single consumer NVIDIA GeForce RTX 5090 (32 GiB VRAM)**.
+This document records the complete scientific methodology, mathematical formulation, hardware telemetry, per-layer error dynamics, operational lessons, and reproducible scripts used to quantize [`Amazon-FMR/Ergo-bf16`](https://huggingface.co/Amazon-FMR/Ergo-bf16) (`2.06 TiB`, 64 layers, 1.1T total parameters) into **[`BobClawblaw/Ergo-EXL3-5.0bpw`](https://huggingface.co/BobClawblaw/Ergo-EXL3-5.0bpw)** (`678.26 GiB`, 65 shards) on a **single consumer NVIDIA GeForce RTX 5090 (32 GiB VRAM)**.
 
 ---
 

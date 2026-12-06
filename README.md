@@ -4,6 +4,11 @@
 
 Serve official **Amazon Ergo** (`ErgoForCausalLM`, 1.1T total / 55B active, 64 layers, 256 routed experts + shared expert, 1M context) across **two 512 GB Apple M5 Ultra Mac Studios** connected via **Thunderbolt 5 RDMA (`MCDMA`)** using TensorFold's native Metal engine (`zig/src/families/ergo/`).
 
+- **EXL3 5.0 bpw Weights (Hugging Face):** **[`BobClawblaw/Ergo-EXL3-5.0bpw`](https://huggingface.co/BobClawblaw/Ergo-EXL3-5.0bpw)** (`678.26 GiB`, 65 shards, KL `0.00530` vs. BF16 gold)
+- **Speculative Drafter (Hugging Face):** **[`Amazon-FMR/Ergo-dspark`](https://huggingface.co/Amazon-FMR/Ergo-dspark)** (`6.48 GB` BF16)
+- **Source BF16 Weights:** [`Amazon-FMR/Ergo-bf16`](https://huggingface.co/Amazon-FMR/Ergo-bf16) (`2.06 TiB`)
+- **Quantization Writeup & L00–L63 Telemetry:** [`QUANTIZATION.md`](QUANTIZATION.md) · [`MODEL_CARD.md`](MODEL_CARD.md)
+
 ## Highlights
 
 - **Hybrid TP=2 + EP=2 over Thunderbolt 5 RDMA (`rdma_en3`):**
@@ -11,9 +16,9 @@ Serve official **Amazon Ergo** (`ErgoForCausalLM`, 1.1T total / 55B active, 64 l
   - All 256 routed MoE experts across layers `1..63` are **EP=2 sharded** (`[0..128)` on Rank 0, `[128..256)` on Rank 1).
   - **2 RDMA exchanges per layer** (post-attention + post-MoE/shared fused into a single exchange) synchronized via time-bounded spin-wait (`Pair.beginExchange` / `Pair.spinWait`) with unified Metal 4 `SK=8` BF16 and EXL3 `fast10` kernels on Apple M5 Ultra (G17).
 - **Dual Quantization Support:**
-  - **EXL3 `mul1` 5.0 bpw (Primary):** Hessian-calibrated directly from `Amazon-FMR/Ergo-bf16` (~678 GiB total, ~339 GiB/Mac), with all attention, L0 dense MLP, shared experts, routers, embeddings, LM head, and norms kept in untouched native BF16/FP32.
-  - **Native MXFP4 (Fallback):** Runs official `Amazon-FMR/Ergo` and `OpenUncensored/Ergo-Uncensored` checkpoints directly (~583 GiB total, ~292 GiB/Mac).
-- **Native Speculative Drafting (`Amazon-FMR/Ergo-dspark`):**
+  - **EXL3 `mul1` 5.0 bpw (Primary — [`BobClawblaw/Ergo-EXL3-5.0bpw`](https://huggingface.co/BobClawblaw/Ergo-EXL3-5.0bpw)):** Hessian-calibrated directly from [`Amazon-FMR/Ergo-bf16`](https://huggingface.co/Amazon-FMR/Ergo-bf16) (~678 GiB total, ~339 GiB/Mac), with all attention, L0 dense MLP, shared experts, routers, embeddings, LM head, and norms kept in untouched native BF16/FP32.
+  - **Native MXFP4 (Fallback):** Runs official [`Amazon-FMR/Ergo`](https://huggingface.co/Amazon-FMR/Ergo) and `OpenUncensored/Ergo-Uncensored` checkpoints directly (~583 GiB total, ~292 GiB/Mac).
+- **Native Speculative Drafting ([`Amazon-FMR/Ergo-dspark`](https://huggingface.co/Amazon-FMR/Ergo-dspark)):**
   - TP=2 sharded 5-layer Qwen3 sliding-window drafter (`block_size = 8`, 5 residual taps `[1, 16, 31, 46, 61]`, rank-256 Markov head, 6.48 GB BF16), lossless greedy verification against the target model.
 - **Ergo Native Control Tokens & Prompt Caching:**
   - Maps Ergo's native `<ctrl1>`/`<ctrl2>` reasoning markers and `<ctrl3>`/`<ctrl4>` tool-call blocks cleanly to OpenAI `reasoning_content` and `tool_calls`.
