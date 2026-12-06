@@ -111,8 +111,12 @@ def _lib_dir(binary: str) -> Path:
 def cmd_build(cfg: Config) -> int:
     src = Path(cfg.raw["engine"]["tensorfold_src"]).expanduser()
     zig = str(Path(cfg.raw["engine"]["zig"]).expanduser())
+    build_cmd = [zig, "build", "native", "-Doptimize=ReleaseFast"]
+    zig_cpu = cfg.raw["engine"].get("zig_cpu", "")
+    if zig_cpu:
+        build_cmd.append(f"-Dcpu={zig_cpu}")
     print(f"Building tensorfold-native in {src} ...")
-    subprocess.run([zig, "build", "native", "-Doptimize=ReleaseFast"], cwd=src, check=True)
+    subprocess.run(build_cmd, cwd=src, check=True)
     binary = _resolve_binary(cfg)
     peer = cfg.raw["cluster"]["rank1_ssh"]
     peer_bin = cfg.raw["cluster"]["peer_binary"] or binary
@@ -158,7 +162,7 @@ def cmd_up(cfg: Config) -> int:
     r1_log = cfg.tf_cache() / "rank1.log"
     r1_pid = cfg.tf_cache() / "rank1_ssh.pid"
     peer_lib_dir = str(Path(peer_bin).parent.parent / "lib")
-    r1_cmd = f"DYLD_LIBRARY_PATH={shlex.quote(peer_lib_dir)} " + " ".join(
+    r1_cmd = f"DYLD_LIBRARY_PATH={shlex.quote(peer_lib_dir)} exec caffeinate -d -i -u " + " ".join(
         shlex.quote(x) for x in _serve_cmd(cfg, peer_bin, m1, str(r1), 1)
     )
     with open(r1_log, "wb") as lf1:
@@ -181,7 +185,7 @@ def cmd_up(cfg: Config) -> int:
         env0["DYLD_LIBRARY_PATH"] = f"{lib0}:{prev}" if prev else str(lib0)
     with open(r0_log, "wb") as lf:
         p = subprocess.Popen(
-            _serve_cmd(cfg, binary, m0, str(r0), 0),
+            ["caffeinate", "-d", "-i", "-u", *_serve_cmd(cfg, binary, m0, str(r0), 0)],
             env=env0,
             stdout=lf,
             stderr=subprocess.STDOUT,

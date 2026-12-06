@@ -92,7 +92,11 @@ By advancing **three parallel residual tracks** (`cal_res`, `eval_res_q`, and un
 - **Checksums:** All 65 shards (`130,047` tensors) verified in [`SHA256SUMS`](SHA256SUMS).
 
 ### Serving on 2× 512 GB Apple M5 Ultra (Thunderbolt 5 RDMA)
-Use the complete open-source serving recipe and native Metal engine at **[BobClawblaw/ergo-exl3-2x-m5-ultra](https://github.com/BobClawblaw/ergo-exl3-2x-m5-ultra)**:
-- Hybrid **TP=2 + EP=2** over Thunderbolt 5 RDMA (`~339 GiB/Mac`, up to 1M context).
-- Unified Metal 4 `SK=8` BF16 + EXL3 `fast10` kernels, time-bounded RDMA spin-wait, and TP=2 [`Amazon-FMR/Ergo-dspark`](https://huggingface.co/Amazon-FMR/Ergo-dspark) speculative drafting with synchronized prompt-cache KV snapshots.
-- Verified greedy-deterministic throughput on 2× 512 GB M5 Ultra: **25.1–29.5 tok/s** on code, **18.5 tok/s** on math reasoning, **16.7 tok/s** on prose.
+Use the complete open-source serving recipe and native Metal 4 engine at **[BobClawblaw/ergo-exl3-2x-m5-ultra](https://github.com/BobClawblaw/ergo-exl3-2x-m5-ultra)** (`tensorfold` commit `3f6c93580`):
+- Hybrid **TP=2 + EP=2** over Thunderbolt 5 RDMA (`~357 GiB` wired/Mac, up to 1M context) with Block-128 scaled INT16 RDMA partials (`49.2%` wire reduction, 15-bit precision), fused `ergo_exl3_combine` + `ergo_router`, flattened `SK=4` EXL3 prefill tiles, and 0-ULP `bf16_linear_hi` (`9..12` rows).
+- Rank-0-only unsharded Q4/64 [`Amazon-FMR/Ergo-dspark`](https://huggingface.co/Amazon-FMR/Ergo-dspark) speculative drafter (`3.00 GiB` Rank 0, `0 GiB` Rank 1) with Markov top-3 depth-3 sibling tree drafting, 0-ULP logical-order tree attention, in-place KV compaction, batched 2-stream shared verification (`hidden_rows = true`), and synchronized 2-Mac prompt-cache KV snapshots.
+- Verified lossless throughput on 2× 512 GB M5 Ultra ([`20261206-065035-logic`](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261206-065035-logic/)):
+  - **Cold Prefill:** **`645.5 tok/s`** (2.4K), **`671.2 tok/s`** (8K), **`639.7 tok/s`** (16K), **`565.8 tok/s`** (47K)
+  - **Single-Stream Speculative Decode (`4/4 EXACT` greedy parity):** **`22.2–23.8 tok/s`** avg (`26.1–28.7` structured, `23.2–24.8` code, `22.0–24.5` list, `17.6–19.2` prose)
+  - **2-Stream Concurrent Decode (`hidden_rows = true`):** **`28.3–30.5 agg tok/s`** wall (`31.8–33.0` overlap sum), bit-exact vs single-stream SHAs
+  - **Qualification Gates:** **`10/10` (100%)** 10-question logic-thinking at **`15.7 tok/s`** (`0` `<think>` leaks), **`18/18`** structured (`drafted == plain 12/12`), **`5/5`** tool calling.
