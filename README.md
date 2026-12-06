@@ -1,4 +1,5 @@
-(Yo. Still actively working on this stuff. Just publishing "for science" as I work to improve shit. - Dec 5.7:54pm CST)
+(Yo. Still actively working on this stuff. Just publishing "for science" as I work to improve shit. 
+I do not recommend devoting any time or resources to this, yet - Dec 5.8:19pm CST)
 
 # Amazon Ergo (1.1T / 55B Active) — 2× 512 GB Apple M5 Ultra TB5 RDMA Recipe
 
