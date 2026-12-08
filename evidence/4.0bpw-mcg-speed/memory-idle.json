@@ -1,0 +1,7 @@
+{
+ "mac_rank0": {
+  "output": "System-wide memory free percentage: 28%\ntotal = 1024.00M  used = 4.62M  free = 1019.38M  (encrypted)",
+  "available_gib": null,
+  "exit": 0
+ }
+}

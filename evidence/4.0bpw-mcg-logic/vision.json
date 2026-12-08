@@ -1,0 +1,5 @@
+{
+ "skipped": true,
+ "reason": "model advertises capabilities.vision = false (text-only)",
+ "cases": []
+}

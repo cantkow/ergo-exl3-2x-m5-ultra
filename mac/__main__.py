@@ -162,7 +162,18 @@ def cmd_up(cfg: Config) -> int:
     r1_log = cfg.tf_cache() / "rank1.log"
     r1_pid = cfg.tf_cache() / "rank1_ssh.pid"
     peer_lib_dir = str(Path(peer_bin).parent.parent / "lib")
-    r1_cmd = f"DYLD_LIBRARY_PATH={shlex.quote(peer_lib_dir)} exec caffeinate -d -i -u " + " ".join(
+    extra_tf: dict[str, str] = {}
+    for tok in shlex.split(cfg.raw["serve"].get("extra_env", "")):
+        if "=" in tok:
+            k, v = tok.split("=", 1)
+            extra_tf[k] = v
+    for k, v in os.environ.items():
+        if k.startswith("TF_"):
+            extra_tf[k] = v
+    r1_env = [f"DYLD_LIBRARY_PATH={shlex.quote(peer_lib_dir)}"]
+    for k, v in sorted(extra_tf.items()):
+        r1_env.append(f"{k}={shlex.quote(v)}")
+    r1_cmd = " ".join(r1_env) + " exec caffeinate -d -i -u " + " ".join(
         shlex.quote(x) for x in _serve_cmd(cfg, peer_bin, m1, str(r1), 1)
     )
     with open(r1_log, "wb") as lf1:
@@ -179,6 +190,8 @@ def cmd_up(cfg: Config) -> int:
     r0_log = cfg.tf_cache() / "rank0.log"
     r0_pid = cfg.tf_cache() / "rank0.pid"
     env0 = dict(os.environ)
+    for k, v in extra_tf.items():
+        env0[k] = v
     lib0 = _lib_dir(binary)
     if lib0.is_dir():
         prev = env0.get("DYLD_LIBRARY_PATH", "")
@@ -193,7 +206,8 @@ def cmd_up(cfg: Config) -> int:
         )
     r0_pid.write_text(f"{p.pid}\n")
 
-    url = f"http://{cfg.raw['local']['host']}:{cfg.raw['local']['port']}/v1/models"
+    probe_host = "127.0.0.1" if cfg.raw["local"]["host"] in ("0.0.0.0", "::") else cfg.raw["local"]["host"]
+    url = f"http://{probe_host}:{cfg.raw['local']['port']}/v1/models"
     print(f"Waiting for {url} ...")
     for _ in range(600):
         if p.poll() is not None:
@@ -237,7 +251,8 @@ def cmd_status(cfg: Config) -> int:
     peer = cfg.raw["cluster"]["rank1_ssh"]
     print(f"rank0 wired_limit_mb: {_wired_limit_mb(None)}")
     print(f"rank1 ({peer}) wired_limit_mb: {_wired_limit_mb(peer)}")
-    url = f"http://{cfg.raw['local']['host']}:{cfg.raw['local']['port']}/v1/models"
+    probe_host = "127.0.0.1" if cfg.raw["local"]["host"] in ("0.0.0.0", "::") else cfg.raw["local"]["host"]
+    url = f"http://{probe_host}:{cfg.raw['local']['port']}/v1/models"
     try:
         with urllib.request.urlopen(url, timeout=2) as resp:
             print("models:", resp.read().decode().strip())

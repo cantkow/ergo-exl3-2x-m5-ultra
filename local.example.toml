@@ -1,7 +1,7 @@
 # Copy to local.toml (git-ignored) and edit for your two 512 GB M5 Ultra Mac Studios.
 
 [model]
-model_dir = "/path/to/Ergo-EXL3-5.0bpw"
+model_dir = "/path/to/Ergo-EXL3-4.0bpw-mcg"
 drafter_dir = "/path/to/Ergo-dspark"
 
 [cluster]

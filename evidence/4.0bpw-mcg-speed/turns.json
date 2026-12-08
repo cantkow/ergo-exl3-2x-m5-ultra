@@ -1,0 +1,102 @@
+{
+ "turn1": {
+  "status": 200,
+  "text": "Three rivers in Europe are the Rhine, the Danube, and the Seine.",
+  "ttft": 4.291,
+  "ttft_any": 4.291,
+  "usage": {
+   "prompt_tokens": 5504,
+   "completion_tokens": 16,
+   "total_tokens": 5520,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "s": 4.657,
+  "finish": "stop",
+  "tool_calls": null
+ },
+ "turn2": {
+  "status": 200,
+  "text": "The Danube is the longest of the three, at approximately 2,850 kilometers (1,770 miles).",
+  "ttft": 0.25,
+  "ttft_any": 0.25,
+  "usage": {
+   "prompt_tokens": 5535,
+   "completion_tokens": 27,
+   "total_tokens": 5562,
+   "prompt_tokens_details": {
+    "cached_tokens": 5491
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "s": 1.07,
+  "finish": "stop",
+  "tool_calls": null
+ },
+ "turn3": {
+  "status": 200,
+  "text": "The Seine is the shortest of the three, at approximately 777 kilometers (483 miles).",
+  "ttft": 0.32,
+  "ttft_any": 0.32,
+  "usage": {
+   "prompt_tokens": 5575,
+   "completion_tokens": 23,
+   "total_tokens": 5598,
+   "prompt_tokens_details": {
+    "cached_tokens": 5491
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "s": 1.109,
+  "finish": "stop",
+  "tool_calls": null
+ },
+ "turn3_again": {
+  "status": 200,
+  "text": "The Seine is the shortest of the three, at approximately 777 kilometers (483 miles).",
+  "ttft": 0.289,
+  "ttft_any": 0.289,
+  "usage": {
+   "prompt_tokens": 5575,
+   "completion_tokens": 23,
+   "total_tokens": 5598,
+   "prompt_tokens_details": {
+    "cached_tokens": 5491
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "s": 1.087,
+  "finish": "stop",
+  "tool_calls": null
+ },
+ "turn3_cold": {
+  "status": 200,
+  "text": "The Seine is the shortest of the three, at approximately 777 kilometers (483 miles).",
+  "ttft": 4.417,
+  "ttft_any": 4.417,
+  "usage": {
+   "prompt_tokens": 5576,
+   "completion_tokens": 23,
+   "total_tokens": 5599,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "s": 5.105,
+  "finish": "stop",
+  "tool_calls": null
+ }
+}

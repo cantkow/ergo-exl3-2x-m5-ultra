@@ -1,10 +1,10 @@
-# Defaults for serving Amazon Ergo (1.1T / 55B active, EXL3 mul1 5.0 bpw) across two 512 GB Apple M5 Ultra
+# Defaults for serving Amazon Ergo (1.1T / 55B active, EXL3 4.0 bpw mcg + Q4/64 dense) across two 512 GB Apple M5 Ultra
 # Mac Studios over Thunderbolt 5 RDMA (MCDMA). Copy local.example.toml -> local.toml to override locally.
 
 [model]
-# Hessian-calibrated EXL3 (mul1 codebook, 5.0 bpw routed experts + untouched native BF16/F32 non-MoE tensors)
-# quantized directly from Amazon-FMR/Ergo-bf16 (~678 GiB total, ~339 GiB/Mac under hybrid TP=2 + EP=2).
-# Also supports official Amazon-FMR/Ergo MXFP4 (~583 GiB total, ~292 GiB/Mac) via the same native engine.
+# Primary daily-use setup: Hessian-calibrated EXL3 4.0 bpw (mcg codebook, ~553 GiB total, ~277 GiB/Mac + Q4/64 dense
+# at load time -> ~339 GiB/Mac wired at full 1M context). Also supports EXL3 2.0-8.0 bpw (including BobClawblaw/Ergo-EXL3-5.0bpw)
+# and official Amazon-FMR/Ergo MXFP4 via the same native Metal 4 engine.
 repo = "BobClawblaw/Ergo-EXL3-5.0bpw"
 revision = ""
 served_name = "amazon-ergo"
@@ -18,7 +18,7 @@ drafter_dir = ""
 [engine]
 tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
 tensorfold_branch = "ergo-metal-showcase"
-tensorfold_sha = "3f6c935800c77d16a7245ab22ba5daba38205a87"
+tensorfold_sha = "437821fd26006aabe0be92354c64c746ca71c365"
 tensorfold_src = "~/github/Tensorfold-ergo-wt"
 zig = "~/.local/bin/zig"
 zig_cpu = "native"
@@ -47,7 +47,7 @@ tf_cache = "~/.cache/tensorfold-ergo-2x-m5-ultra"
 
 [serve]
 profile = "chat"                 # chat (DSpark drafts when enabled) | reference (--no-drafts)
-context = 131072                 # up to 1,048,576 supported (only 16 global layers grow with context)
+context = 1048576                # full 1M context supported (only 16 global layers grow with context; ~339 GiB/Mac wired)
 parallel = 2                     # concurrent streams (up to 16 supported)
 drafts = true                    # Amazon-FMR/Ergo-dspark speculative drafter
 thinking = true                  # Ergo reasons by default (<ctrl1>...<ctrl2>)
@@ -57,6 +57,6 @@ keep_warm = 900
 dashboard = false
 api_key = ""
 extra_args = ""
-extra_env = ""
+extra_env = "TF_ERGO_DENSE_QUANT=q4_64"
 wired_limit_mb = 471040          # 460 GiB minimum on both 512 GB M5 Ultras (491520 / 480 GiB tested)
 memory_margin_gib = 16

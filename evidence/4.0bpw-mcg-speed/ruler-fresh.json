@@ -1,0 +1,87 @@
+{
+ "url": "http://127.0.0.1:8888",
+ "max_tokens": 256,
+ "runs": 3,
+ "cells": [
+  {
+   "concurrency": 1,
+   "phase": "prose",
+   "per_stream": 33.47605214835592,
+   "aggregate": 33.47605214835592,
+   "wall": 31.497910661498135,
+   "ttft": 0.1513851670024451,
+   "tokens_mean": 186.0,
+   "runs": 3
+  },
+  {
+   "concurrency": 1,
+   "phase": "code",
+   "per_stream": 36.981296077461856,
+   "aggregate": 36.981296077461856,
+   "wall": 36.073859045586914,
+   "ttft": 0.18778666702564806,
+   "tokens_mean": 256.0,
+   "runs": 3
+  },
+  {
+   "concurrency": 1,
+   "phase": "structured",
+   "per_stream": 40.22094963065946,
+   "aggregate": 40.22094963065946,
+   "wall": 37.51310005772552,
+   "ttft": 0.20868787498329766,
+   "tokens_mean": 133.0,
+   "runs": 3
+  },
+  {
+   "concurrency": 1,
+   "phase": "list",
+   "per_stream": 33.01807027151793,
+   "aggregate": 33.01807027151793,
+   "wall": 31.862141952402762,
+   "ttft": 0.27652166597545147,
+   "tokens_mean": 216.0,
+   "runs": 3
+  },
+  {
+   "concurrency": 2,
+   "phase": "prose",
+   "per_stream": 20.029459142502155,
+   "aggregate": 40.05891828500431,
+   "wall": 38.73532635829599,
+   "ttft": 0.22760814600042067,
+   "tokens_mean": 182.0,
+   "runs": 3
+  },
+  {
+   "concurrency": 2,
+   "phase": "code",
+   "per_stream": 21.522330901617895,
+   "aggregate": 43.04466180323579,
+   "wall": 40.88459653864198,
+   "ttft": 0.25473666649486404,
+   "tokens_mean": 256.0,
+   "runs": 3
+  },
+  {
+   "concurrency": 2,
+   "phase": "structured",
+   "per_stream": 20.58994452979756,
+   "aggregate": 41.17988905959512,
+   "wall": 38.34887371329768,
+   "ttft": 0.314966292004101,
+   "tokens_mean": 125.5,
+   "runs": 3
+  },
+  {
+   "concurrency": 2,
+   "phase": "list",
+   "per_stream": 21.647943481012533,
+   "aggregate": 43.295886962025065,
+   "wall": 36.655487134708935,
+   "ttft": 0.4117716040054802,
+   "tokens_mean": 214.5,
+   "runs": 3
+  }
+ ]
+}

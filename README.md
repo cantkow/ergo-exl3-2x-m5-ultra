@@ -1,33 +1,26 @@
-# Amazon Ergo (1.1T / 55B Active) — 2× 512 GB Apple M5 Ultra TB5 RDMA Recipe (EXL3 5.0 bpw)
+# Amazon Ergo (1.1T / 55B Active) — 2× 512 GB Apple M5 Ultra TB5 RDMA Recipe (EXL3 4.0 bpw + Q4/64 Dense, 1M Context)
 
-> **Project Status — Completed Research Reference (Retired for Daily Use):**
-> This 5.0 bpw EXL3 recipe is **complete and published for science**, including full lossless Metal 4 / TB5 RDMA / Markov-tree speculative-decoding optimization (`3f6c93580`), L00–L63 quantization telemetry, and qualification evidence (`10/10` logic-thinking, `4/4 EXACT` speculative parity, `18/18` structured, `5/5` tools, `671 tok/s` cold prefill, `22–29 tok/s` single-stream decode, `28–33 agg tok/s` 2-stream).
->
-> **We have abandoned the 5.0 bpw checkpoint for daily use.** After exhausting all lossless kernel, RDMA, batching, and drafting optimizations, 5.0 bpw routed experts + untouched BF16 non-MoE weights (`678 GiB` total) saturate the physical memory-bandwidth and TB5 handoff ceiling of 2× M5 Ultra (~90–105 ms/round). Future daily-use work is moving to a faster, smaller quantization (e.g. lower-bit EXL3 routed experts + quantized dense weights) built with our native Metal EXL3 quantizer engine.
+Serve official **Amazon Ergo** (`ErgoForCausalLM`, 1.1T total / 55B active, 64 layers, 256 routed experts + shared expert, **1,048,576-token context**) across **two 512 GB Apple M5 Ultra Mac Studios** connected via **Thunderbolt 5 RDMA (`MCDMA`)** using TensorFold's native Metal 4 engine (`zig/src/families/ergo/`).
 
-Serve official **Amazon Ergo** (`ErgoForCausalLM`, 1.1T total / 55B active, 64 layers, 256 routed experts + shared expert, 1M context) across **two 512 GB Apple M5 Ultra Mac Studios** connected via **Thunderbolt 5 RDMA (`MCDMA`)** using TensorFold's native Metal engine (`zig/src/families/ergo/`).
-
-- **EXL3 5.0 bpw Weights (Hugging Face):** **[`BobClawblaw/Ergo-EXL3-5.0bpw`](https://huggingface.co/BobClawblaw/Ergo-EXL3-5.0bpw)** (`678.26 GiB`, 65 shards, KL `0.00530` vs. BF16 gold)
+- **Primary Daily-Use Checkpoint:** EXL3 `mcg` **4.0 bpw** routed experts + on-load `Q4/64` dense quantization (`TF_ERGO_DENSE_QUANT=q4_64`, `553 GiB` on disk, `338.6 GiB` wired per Mac at full **1M context** + **8 GiB prompt cache**, KL `0.00811` vs. BF16 gold — **3.33× lower** than official MXFP4)
+- **Archived 5.0 bpw Research Checkpoint (Hugging Face):** **[`BobClawblaw/Ergo-EXL3-5.0bpw`](https://huggingface.co/BobClawblaw/Ergo-EXL3-5.0bpw)** (`678.26 GiB`, 65 shards, KL `0.00530` vs. BF16 gold)
 - **Speculative Drafter (Hugging Face):** **[`Amazon-FMR/Ergo-dspark`](https://huggingface.co/Amazon-FMR/Ergo-dspark)** (`6.48 GB` BF16)
 - **Source BF16 Weights:** [`Amazon-FMR/Ergo-bf16`](https://huggingface.co/Amazon-FMR/Ergo-bf16) (`2.06 TiB`)
-- **Quantization Writeup & L00–L63 Telemetry:** [`QUANTIZATION.md`](QUANTIZATION.md) · [`MODEL_CARD.md`](MODEL_CARD.md)
+- **Quantization Writeup & Telemetry:** [`QUANTIZATION.md`](QUANTIZATION.md) · [`MODEL_CARD.md`](MODEL_CARD.md) · [`evidence/eval_report_4.0bpw_mcg.json`](evidence/eval_report_4.0bpw_mcg.json)
 
 ## Highlights
 
-- **Hybrid TP=2 + EP=2 over Thunderbolt 5 RDMA (`rdma_en3`) on Native Metal 4:**
-  - Runs on native **`MTL4CommandQueue`** (`device.queue4()`) with **2 async pipelined Block-128 scaled INT16 RDMA exchanges per layer** (post-attention + fused post-MoE/shared; 49.2% wire reduction at 15-bit precision with rank-symmetric dequantization) using bare intermediate `commitBare()` submits, `posted`/`landed` `MTLSharedEvent` seams across the 64-slot queue ring, and atomic-coherent peer reads.
-  - Attention (`64Q / 8KV`, 48 local 512-window RoPE layers + 16 global NoPE layers), dense L0 MLP, shared experts, and LM head are **TP=2 sharded** across both M5 Ultras.
-  - All 256 routed MoE experts across layers `1..63` are **EP=2 sharded** (`[0..128)` on Rank 0, `[128..256)` on Rank 1).
+- **Hybrid TP=2 + EP=2 over Thunderbolt 5 RDMA (`rdma_en3`) on Native Metal 4 (`437821fd2`):**
+  - Runs on native **`MTL4CommandQueue`** (`device.queue4()`) with **A/B micro-batch ping-pong RDMA overlap** across a **4-slot RDMA ring** (`prompt_rows = 8192` split into `A + B <= 4096`), hiding **Block-128 scaled INT8 prefill RDMA** behind opposite-half GPU compute while keeping lossless **Block-128 INT16 RDMA** for decode (`posted`/`landed` `MTLSharedEvent` seams, bare intermediate `commitBare()` submits, and an on-demand zero-DRAM GPU clock-hold thread for RDMA seams).
+  - Attention (`64Q / 8KV`, 48 local 512-window RoPE layers + 16 global NoPE layers), dense L0 MLP, shared experts, and LM head are **TP=2 sharded** across both M5 Ultras; all 256 routed MoE experts across layers `1..63` are **EP=2 sharded** (`[0..128)` on Rank 0, `[128..256)` on Rank 1).
   - **Custom Apple M5 Ultra Metal 4 Kernels:**
-    - Double-buffered `uint4` TG-SRAM EXL3 `mul1` 5.0 bpw kernels (`fast10_m8`, `fast10_m16`, flattened `SK=4` `M_TILE=32` `fast10_prefill`) plus fused `ergo_exl3_combine` (rotate_out + per-expert RMSNorm + weighted sum + Block-128 INT16 pack) and fused `ergo_router` local-EP ID emission.
-    - Metal 4 Neural Accelerator (`mpp::tensor_ops::matmul2d`) **`128×128` BF16 prefill GEMM** and **tiled `Br=32/Bc=32` FlashAttention-2 prefill** (`attn_prefill.metal`) with **1,024-token prefill chunks**.
-    - 0-ULP bit-exact BF16 decode linear paths up to 12 rows (`bf16_linear` 1–7, `bf16_linear_2c` 8, single-pass `bf16_linear_hi` 9–12), overlapped routed+shared MoE dispatch, and batched multi-stream shared forward verification (`hidden_rows = true`, `batch_rows = 12`).
-- **Dual Quantization Support:**
-  - **EXL3 `mul1` 5.0 bpw (Primary — [`BobClawblaw/Ergo-EXL3-5.0bpw`](https://huggingface.co/BobClawblaw/Ergo-EXL3-5.0bpw)):** Hessian-calibrated directly from [`Amazon-FMR/Ergo-bf16`](https://huggingface.co/Amazon-FMR/Ergo-bf16) (~678 GiB total, ~339 GiB/Mac), with all attention, L0 dense MLP, shared experts, routers, embeddings, LM head, and norms kept in untouched native BF16/FP32.
-  - **Native MXFP4 (Fallback):** Runs official [`Amazon-FMR/Ergo`](https://huggingface.co/Amazon-FMR/Ergo) and `OpenUncensored/Ergo-Uncensored` checkpoints directly (~583 GiB total, ~292 GiB/Mac).
-- **Full OpenAI Serving Capabilities & Markov Tree Speculative Drafting ([`Amazon-FMR/Ergo-dspark`](https://huggingface.co/Amazon-FMR/Ergo-dspark)):**
-  - Rank-0-only unsharded 4-bit/64 affine 5-layer Qwen3 sliding-window drafter (`3.00 GiB` on Rank 0, `0 GiB` on Rank 1, `block_size = 8`, `sample_from_anchor = true`, 5 residual taps `[1, 16, 31, 46, 61]`, coalesced rank-256 Markov head with exact step-0 top-3 LSE probabilities + depth-3 sibling continuations, draft-only Q4/64 `lm_head`, async `absorb()`, and built-in `confidence_head` wired into `lanes` `draft_probabilities`) running in one single zero-RDMA command buffer (`5.8–6.1 ms` for 7 drafts + siblings, batched across concurrent streams) with 0-ULP logical-order tree attention (`ergo_flash_attn`) and in-place KV compaction (`ergo_kv_compact`).
-  - Full 2-Mac sampling (`temperature`, `top_p`, `top_k`, `min_p`, bit-exact `seed`), repetition/frequency/presence penalties, **`xgrammar` structured JSON schema & `tool_choice: "required"`**, native `<ctrl1>`/`<ctrl2>` reasoning & `<ctrl3>`/`<ctrl4>` tool-call parsing, and 2-Mac synchronized KV + DSpark prefix caching (`48` local ring + `16` global layers + `5` DSpark sliding rings).
+    - Full **2.0–8.0 bpw EXL3 Metal 4 kernels** (both `mul1` and `mcg` codebooks, lazy pipeline compilation, flattened `SK=4` `M_TILE=32` prefill tiles) + **on-load `Q4/64` dense quantization** (`TF_ERGO_DENSE_QUANT=q4_64`) with Metal 4 `matmul2d` prefill GEMM (`87–94 TFLOPS`) and fused `ergo_exl3_combine` + 256-thread `ergo_router`.
+    - **Direct-KV global FlashAttention-2 prefill** (`ergo_flash_attn_global_m4`, `Br=32/Bc=64`, `66.5 TFLOPS`, `3.32×` faster than shared-memory KV copy) and **0-ULP GQA-8 FlashDecoding split-K** (`ergo_flash_attn_split` + `ergo_flash_attn_reduce`, `7.6×` faster global decode attention at 25K context).
+    - **Chunked 1M-context prompt transfer** (`.begin_more` packets up to `1,048,576` tokens), **8 GiB synchronized 2-Mac KV + DSpark prompt cache**, and **OpenRouter/Hermes `reasoning: {"enabled": false}`** support alongside `reasoning_effort: "none"` and `chat_template_kwargs.enable_thinking`.
+- **Fused Rank-0 Speculative Drafting ([`Amazon-FMR/Ergo-dspark`](https://huggingface.co/Amazon-FMR/Ergo-dspark)):**
+  - Rank-0-only unsharded Q4/64 affine 5-layer Qwen3 sliding-window drafter (`3.00 GiB` on Rank 0, `0 GiB` on Rank 1, `block_size = 8`, 5 residual taps `[1, 16, 31, 46, 61]`, fused QKV + gate/up Q4 `bfloat4` SwiGLU, Q8 Markov rank-256 sibling tree head, split-K `ergo_dspark_attn_split` for long contexts, `3.1×` faster at 25K) running in a single zero-RDMA command buffer with 0-ULP logical-order tree attention and in-place KV compaction.
+- **Multi-Format Checkpoint Support:**
+  - Supports **EXL3 `mcg` / `mul1` 2.0–8.0 bpw** (primary: 4.0 bpw `mcg` ~553 GiB; archived reference: 5.0 bpw `mul1` ~678 GiB) and official **MXFP4** ([`Amazon-FMR/Ergo`](https://huggingface.co/Amazon-FMR/Ergo)) via the same native binary.
 
 ## Hardware Requirements
 
@@ -36,9 +29,9 @@ Serve official **Amazon Ergo** (`ErgoForCausalLM`, 1.1T total / 55B active, 64 l
   ```bash
   sudo sysctl iogpu.wired_limit_mb=491520
   ```
-- **Keep displays awake on headless/remote Mac Studios:** once `displaysleep` activates (`UserIsActive = 0`), macOS IOGPU caps the M5 Ultra GPU to ~636 MHz (`~18 W`), cutting decode throughput by ~35–48%. Run `caffeinate -d -i -u` on both Macs during serving/benchmarks to keep full 1.6 GHz GPU clocks.
+- **Keep displays awake on headless/remote Mac Studios:** `mac up` wraps both ranks with `caffeinate -d -i -u` to prevent macOS IOGPU idle clock throttling.
 - **MCDMA** built on both Macs (`~/github/MCDMA/build/rpc/libmcdma-fabric.dylib`).
-- **~700 GiB free NVMe** on each Mac for the EXL3 5.0 bpw checkpoint + `Ergo-dspark`.
+- **~570 GiB free NVMe** on each Mac for the EXL3 4.0 bpw `mcg` checkpoint + `Ergo-dspark` (~700 GiB for 5.0 bpw).
 
 ## Quick Start
 
@@ -54,11 +47,7 @@ Serve official **Amazon Ergo** (`ErgoForCausalLM`, 1.1T total / 55B active, 64 l
    ```bash
    python3 -m mac build
    ```
-4. Download weights and sync to Rank 1 over Thunderbolt 5:
-   ```bash
-   python3 -m mac download
-   ```
-5. Start the 2-Mac cluster and test chat:
+4. Start the 2-Mac 1M-context cluster (`TF_ERGO_DENSE_QUANT=q4_64` is enabled by default in `recipe.toml`) and test chat:
    ```bash
    python3 -m mac up
    python3 -m mac status
@@ -70,8 +59,9 @@ Serve official **Amazon Ergo** (`ErgoForCausalLM`, 1.1T total / 55B active, 64 l
 
 - `serve.profile = "chat"` (default): enables `Amazon-FMR/Ergo-dspark` speculative drafting.
 - `serve.profile = "reference"` or `DRAFTS=0`: disables drafting (`--no-drafts`) for lossless parity reference runs.
-- `THINKING=0`: disables Ergo reasoning (`--no-thinking`).
-- `CONTEXT=262144`: adjust maximum context (up to `1048576`; only the 16 global layers scale linearly with context).
+- `THINKING=0`: disables Ergo reasoning by default (`--no-thinking`). Per-request reasoning toggle works via `reasoning_effort: "none"`, `reasoning: {"enabled": false}`, `thinking: false`, or `chat_template_kwargs: {"enable_thinking": false}`.
+- `CONTEXT=1048576` (default): full 1M context (`~338.6 GiB` wired per Mac with `q4_64` dense + 4.0 bpw `mcg` routed experts).
+- `TF_ERGO_DENSE_QUANT=q4_64` (default via `serve.extra_env`): quantizes non-MoE dense layers to Q4/64 at load time (set `TF_ERGO_DENSE_QUANT=bf16` to keep untouched BF16 dense weights).
 
 ## Verification & Qualification
 
@@ -80,77 +70,96 @@ Run recipe unit tests:
 python3 -m unittest discover -s tests -v
 ```
 
-### EXL3 `mul1` 5.0 bpw Quality Gate (Completed)
+### EXL3 4.0 bpw (`mcg`) vs. 5.0 bpw (`mul1`) Held-Out Quality Gate
 
-Exact 262,144-vocab FP64 held-out evaluation against `Amazon-FMR/Ergo-bf16` Gold (`65,472` strictly disjoint tokens — see [`QUANTIZATION.md`](QUANTIZATION.md) and [`evidence/eval_report.json`](evidence/eval_report.json)):
+Exact 262,144-vocab FP64 held-out evaluation against `Amazon-FMR/Ergo-bf16` Gold (`65,472` strictly disjoint tokens):
 
-- **Overall KL:** `0.00530` (**5.09× lower** than official Amazon MXFP4 `0.0270`), Reverse KL `0.00528`
-- **Top-1 / Top-5 Agreement:** `97.25%` (`98.72%` on Code) / `99.992%` (`100.000%` on Wiki)
-- **Perplexity:** `5.5445` vs. BF16 Gold `5.5434` (`+0.019%` ΔPPL)
-- **Quantization scripts & full `L00–L63` telemetry:** archived under [`quant/`](quant/) (supports both `--backend cuda` and Apple Silicon `--backend metal` via TensorFold's `libtf_exl3_quant.dylib`) and [`evidence/quant_5090/`](evidence/quant_5090/)
+| Checkpoint | Size | Overall KL | Reverse KL | Top-1 Agree | Top-5 Agree | PPL (Gold `5.5434`) | ΔPPL | Report |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| **EXL3 `mcg` 4.0 bpw (Primary)** | `553 GiB` | **`0.00811`** (`3.33×` < MXFP4) | `0.00816` | **`96.45%`** (`98.39%` Code) | **`99.979%`** (`100.000%` Code/Tech) | `5.5549` | `+0.206%` | [`eval_report_4.0bpw_mcg.json`](evidence/eval_report_4.0bpw_mcg.json) |
+| **EXL3 `mul1` 5.0 bpw (Archived)** | `678 GiB` | `0.00530` (`5.09×` < MXFP4) | `0.00528` | `97.25%` (`98.72%` Code) | `99.992%` (`100.000%` Wiki) | `5.5445` | `+0.019%` | [`eval_report.json`](evidence/eval_report.json) |
+| Official Amazon MXFP4 | `583 GiB` | `0.0270` | — | — | — | — | — | Baseline |
 
-### Live 2× M5 Ultra Metal 4 Performance Snapshot (`3f6c93580`)
+### Live 2× M5 Ultra Metal 4 Performance Snapshot (`437821fd2`)
 
-Measured on two 512 GB Apple M5 Ultra Mac Studios over TB5 RDMA (`356.9 GiB` wired per Mac, `context = 131072`, `parallel = 2`, EXL3 5.0 bpw + `Ergo-dspark`, `caffeinate -d -i -u` active on both Macs):
+Measured on two 512 GB Apple M5 Ultra Mac Studios over TB5 RDMA (`338.6 GiB` wired per Mac, `28%` system memory free, **`context = 1,048,576`**, `8 GiB` prompt cache, `parallel = 2`, EXL3 4.0 bpw `mcg` + `TF_ERGO_DENSE_QUANT=q4_64` + `Ergo-dspark`):
 
 | Workload | Measured Throughput | Notes |
 |---|---|---|
-| **Cold Prefill (2.4K / 8K / 16K)** | **`645.5 / 671.2 / 639.7 tok/s`** | **+37% to +40%** over `463–480 tok/s` baseline (Block-128 INT16 RDMA + fused `exl3_combine` + flattened `SK=4` EXL3 tiles) |
-| **Long-Context Cold Prefill (20K / 47K)** | **`629.7 / 565.8 tok/s`** | `20,166` tok in `32.03s`, `46,667` tok in `82.48s` |
-| **Warm Multi-Turn Prompt Cache (2.4K)** | **`0.283 s` TTFT** | Restored across 64 KV + 5 DSpark rings |
-| **Single-Stream Speculative Decode (4 domains)** | **`22.2–23.8 tok/s` avg** (`26.1–28.7` structured, `23.2–24.8` code) | Lossless `Ergo-dspark` Markov tree drafting (**4/4 EXACT** greedy parity; calibrated 1–12 row windows: `70.4..132.3 ms`) |
-| **Concurrent 2-Stream Shared Batching (`hidden_rows=true`)** | **`28.3–30.5 agg tok/s` wall** (`31.8–33.0` overlap sum) | **+70% to +84%** over `16.6 agg tok/s` baseline (`prose+code` / `code+structured`, bit-exact parity vs single-stream SHAs) |
-| **10-Question Logic Gate (`workers=2`, Thinking On)** | **`15.7 tok/s` (`10/10`, 100.0%)** | **+84.7%** over `8.5 tok/s` baseline (`29.2 tok/s` peak on `dedup-invariant`, `0` truncated, `0` `<think>` leaks) |
+| **Cold Prefill (3.7K / 5.6K / 7.4K / 23K)** | **`1,173 / 1,262 / 1,289 / 1,308 tok/s`** | **`1.96×` faster** than initial `668 tok/s` (`23,069` tok in `17.64s`, `8192`-row A/B ping-pong INT8 RDMA + direct-KV global attention) |
+| **Warm Multi-Turn Prompt Cache (`5.6K`)** | **`0.32 s` TTFT** (`13.8×` vs `4.42s` cold) | `5,491 / 5,575` tokens reused (`resumed == again: True`) across 64 KV + 5 DSpark rings |
+| **Single-Stream Speculative Decode (Ruler `c=1`)** | **`33.5–40.4 tok/s`** (`35.9` avg vs `26.2` plain, **`1.37×`**) | Lossless `Ergo-dspark` Markov tree drafting (**4/4 EXACT** greedy parity), TTFT `0.15–0.29s` |
+| **Long-Context 25K Decode** | **`39.4 tok/s`** | **`2.1×–2.5×` faster** than `15.9–18.6 tok/s` prior to GQA-8 + DSpark split-K decode attention |
+| **Concurrent 2-Stream Shared Batching (Ruler `c=2`)** | **`40.1–43.3 agg tok/s`** | `40.1` prose / `43.0` code / `41.2` structured / `43.3` list, TTFT `0.23–0.41s` |
+| **10-Question Logic Gate (`workers=2`, Thinking On)** | **`10/10` (`100.0%`)**, `20.0 tok/s` | `0` truncated, `0` `<think>` leaks (`9/10` at `22.6 tok/s` with Thinking Off) |
 
-## Official `recipe-harness` Qualification (`20261206-065035-logic`)
+## Official `recipe-harness` Qualification (`437821fd2`)
 
-### Engineering Progression (`4984a6cd5` → `3f6c93580`)
+Scrubbed evidence bundles exported under [`evidence/4.0bpw-mcg-speed/`](evidence/4.0bpw-mcg-speed/) and [`evidence/4.0bpw-mcg-logic/`](evidence/4.0bpw-mcg-logic/).
 
-| Run | Engine Commit | Speculative Parity | Speculative (Drafted / Plain) | Logic (Thinking On, `workers=2`) | Cold Prefill (8K) | Structured / Tools | Key Changes |
+### Engineering Progression (`4984a6cd5` → `437821fd2`)
+
+| Run | Engine Commit | Checkpoint / Context | Speculative (Drafted / Plain) | Logic (Thinking On, `w=2`) | Cold Prefill | Structured / Tools | Key Changes |
 |---|---|---|---|---|---|---|---|
-| [`20261205-204039-logic`](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261205-204039-logic/) | `4984a6cd5` | `1/4` DIFF | `21.4 / 10.5 tok/s` (`2.04x`) | `10/10` (`7.7 tok/s`, `0` leaks) | `~475 tok/s` | `18/18` / `5/5` | Initial Metal 4 + DSpark baseline |
-| [`20261205-232640-logic`](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261205-232640-logic/) | `44a6fb403` | **`4/4` EXACT** | `19.6 / 10.2 tok/s` (`1.92x`) | `10/10` (`7.7 tok/s`, `0` leaks) | `~480 tok/s` | `18/18` / `5/5` | Fixed `ergo_tg_sum32` barrier race; unified cold/cached prefill parity; `O(V)` top-1024 nucleus sampler (`19.6 -> 0.32 ms/row`), `exl3_fast10_m16`, 2-stream DSpark absorb-before-draft fix, zero-race Rank 1 keepalive |
-| [`20261206-022208-logic`](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261206-022208-logic/) | `f870e3fbc` | **`4/4` EXACT** | `21.2 / 10.0 tok/s` (`2.12x`) | `10/10` (`8.5 tok/s`) | `479.9 tok/s` | `18/18` / `5/5` | Bare Metal 4 intermediate RDMA commits (`commitBare()`); Rank-0-only unsharded Q4/64 affine DSpark (`3.00 GiB` Rank 0, `0 GiB` Rank 1, `5.6 ms` single-CB zero-RDMA `propose`); wired DSpark `confidence_head` into `lanes` `draft_probabilities` |
-| [`20261206-065035-logic`](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261206-065035-logic/) | `3f6c93580` | **`4/4` EXACT** | **`22.2 / 10.2 tok/s` (`2.18x`)** | **`10/10` (`15.7 tok/s`, `0` leaks)** | **`671.2 tok/s` (+39.9%)** | **`18/18` / `5/5`** | Block-128 scaled INT16 RDMA partials (`49.2%` wire cut, 15-bit precision); fused `ergo_exl3_combine` + `ergo_router`; flattened `SK=4` EXL3 prefill tiles; 0-ULP `bf16_linear_hi` (`9..12` rows); batched Rank-0 DSpark (`proposeBatch`) + true 2-stream shared forward batching (`hidden_rows=true`, `batch_rows=12`, `+84.7%` on `logic-thinking`); Markov top-3 depth-3 sibling tree drafting with 0-ULP logical-order `ergo_flash_attn` & `ergo_kv_compact` |
+| [`20261205-204039-logic`](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261205-204039-logic/) | `4984a6cd5` | 5.0 bpw `mul1` / 128K | `21.4 / 10.5 tok/s` (`1/4` DIFF) | `10/10` (`7.7 tok/s`) | `~475 tok/s` | `18/18` / `5/5` | Initial Metal 4 + DSpark baseline |
+| [`20261205-232640-logic`](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261205-232640-logic/) | `44a6fb403` | 5.0 bpw `mul1` / 128K | `19.6 / 10.2 tok/s` (**`4/4`**) | `10/10` (`7.7 tok/s`) | `~480 tok/s` | `18/18` / `5/5` | Barrier fix; unified cold/cached parity; `O(V)` top-1024 sampler; `exl3_fast10_m16` |
+| [`20261206-065035-logic`](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261206-065035-logic/) | `3f6c93580` | 5.0 bpw `mul1` / 128K | `22.2 / 10.2 tok/s` (**`4/4`**) | `10/10` (`15.7 tok/s`) | `671 tok/s` | `18/18` / `5/5` | Block-128 INT16 RDMA; fused `exl3_combine`; 2-stream shared batching; Markov tree |
+| [`20261207-205221-logic`](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261207-205221-logic/) + [`20261207-210000-speed`](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261207-210000-speed/) | **`437821fd2`** | **4.0 bpw `mcg` + Q4/64 / 1M** | **`35.9 / 26.2 tok/s`** (**`4/4`**, `40.4` peak) | **`10/10` (`20.0 tok/s`, `0` leaks)** | **`1,308 tok/s`** (`1.96×`) | `18/18` / `3/5` | 2.0–8.0 bpw EXL3 + Q4/64 dense + Q8 Markov DSpark; GQA-8 & DSpark split-K; direct-KV global attention (`3.32×`); INT8 prefill RDMA; 8192-row A/B ping-pong RDMA over 4-slot ring; 1M chunked prompt; OpenRouter `reasoning` toggle |
 
-### 10-question logic gate (Thinking Off vs Thinking On)
+### Speed Plan (`20261207-210000-speed`, [`evidence/4.0bpw-mcg-speed/`](evidence/4.0bpw-mcg-speed/))
 
-Live interactive results (side-by-side Before/After replies and full Chain of Thought): [10-Question Logic Gate](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/) | [Run `20261206-065035-logic` Dossier](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261206-065035-logic/)
+#### `ruler-fresh`
+| Users | prose | code | structured | list | first token |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 33.5 | 37.0 | 40.2 | 33.0 | 0.15-0.28 s |
+| 2 | 40.1 | 43.0 | 41.2 | 43.3 | 0.23-0.41 s |
 
-- **Thinking Off** (`max_tokens=4,096`): **6/10 (60.0%)** | **17.0 tok/s** | 2,214 completion tokens | 130.3s total | 0 truncated
-- **Thinking On** (`max_tokens=50,176`): **10/10 (100.0%)** | **15.7 tok/s** | 6,053 completion tokens | 15,935 reasoning chars | 385.3s total | 0 truncated | 0 `<think>` leaks
+#### `ruler-after`
+| Users | prose | code | structured | list | first token |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 33.6 | 37.0 | 40.4 | 33.7 | 0.16-0.29 s |
+
+#### `turns` & `memory`
+| Check | Result |
+|---|---|
+| `turns` | `resumed == again: True`; cached `5,491 / 5,575` tokens; TTFT resumed **`0.32 s`** vs cold `4.417 s` |
+| `memory-idle` / `memory-busy` | `28%` system-wide memory free on rank 0 at full 1M context + 8 GiB prompt cache |
+
+### 10-Question Logic Gate (`20261207-205221-logic`, [`evidence/4.0bpw-mcg-logic/`](evidence/4.0bpw-mcg-logic/))
+
+Live interactive results (side-by-side Before/After replies and full Chain of Thought): [10-Question Logic Gate](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/) | [Run `20261207-205221-logic` Dossier](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261207-205221-logic/)
+
+- **Thinking Off** (`max_tokens=4,096`): **9/10 (90.0%)** | **22.6 tok/s** | 3,408 completion tokens | 150.8s total | 0 truncated
+- **Thinking On** (`max_tokens=50,176`): **10/10 (100.0%)** | **20.0 tok/s** | 6,459 completion tokens | 17,658 reasoning chars | 322.5s total | 0 truncated | 0 `<think>` leaks
 
 | # | Question | Dimension | Ground Truth | Thinking Off | Thinking On | Delta | Trace |
 |---:|---|---|---:|---|---|---|---|
-| 1 | `river-capacity` | Premise faithfulness (anti-memorization) | `3` | **FAIL** (`5`, 14.1 tok/s, 20.78s, 293 tok) | **PASS** (`3`, 15.1 tok/s, 72.49s, 1,098 tok, 4,228c think) | **+thinking fixed** | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/river-capacity/) |
-| 2 | `syllogism` | Formal quantifier and syllogistic logic | `C` | **PASS** (`C`, 13.6 tok/s, 12.06s, 164 tok) | **PASS** (`C`, 15.2 tok/s, 18.89s, 288 tok, 960c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/syllogism/) |
-| 3 | `knights-knaves` | Self-referential truth-table deduction | `Bob` | **FAIL** (`Alice`, 12.6 tok/s, 3.16s, 40 tok) | **PASS** (`Bob`, 15.5 tok/s, 40.45s, 627 tok, 1,969c think) | **+thinking fixed** | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/knights-knaves/) |
-| 4 | `scheduling-csp` | Constraint satisfaction and ordering | `Delta` | **PASS** (`Delta`, 14.7 tok/s, 34.82s, 511 tok) | **PASS** (`Delta`, 14.3 tok/s, 32.98s, 471 tok, 1,182c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/scheduling-csp/) |
-| 5 | `bayes-base-rate` | Conditional probability (base-rate Bayes) | `25` | **PASS** (`25`, 19.4 tok/s, 14.15s, 274 tok) | **PASS** (`25`, 15.4 tok/s, 15.73s, 242 tok, 448c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/bayes-base-rate/) |
-| 6 | `state-tracking` | Sequential state tracking and mutation | `23` | **FAIL** (`21`, 8.6 tok/s, 1.86s, 16 tok) | **PASS** (`23`, 16.6 tok/s, 33.96s, 565 tok, 1,203c think) | **+thinking fixed** | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/state-tracking/) |
-| 7 | `code-trace` | Algorithmic control-flow simulation | `68` | **PASS** (`68`, 16.2 tok/s, 15.41s, 249 tok) | **PASS** (`68`, 16.0 tok/s, 44.68s, 714 tok, 1,350c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/code-trace/) |
-| 8 | `adversarial-pigeonhole` | Adversarial worst-case combinatorics | `21` | **FAIL** (`17`, 5.4 tok/s, 1.12s, 6 tok) | **PASS** (`21`, 13.7 tok/s, 66.80s, 912 tok, 2,868c think) | **+thinking fixed** | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/adversarial-pigeonhole/) |
-| 9 | `modular-crt` | Modular arithmetic (staggered schedules) | `58` | **PASS** (`58`, 26.5 tok/s, 22.85s, 606 tok) | **PASS** (`58`, 17.5 tok/s, 50.89s, 891 tok, 1,346c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/modular-crt/) |
-| 10 | `dedup-invariant` | Non-linear ratio conservation invariant | `100` | **PASS** (`100`, 13.4 tok/s, 4.12s, 55 tok) | **PASS** (`100`, 29.2 tok/s, 8.39s, 245 tok, 381c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/dedup-invariant/) |
+| 1 | `river-capacity` | Premise faithfulness (anti-memorization) | `3` | **PASS** (`3`, 17.8 tok/s, 62.28s, 1,109 tok) | **PASS** (`3`, 20.3 tok/s, 36.90s, 748 tok, 2,729c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/river-capacity/) |
+| 2 | `syllogism` | Formal quantifier and syllogistic logic | `C` | **PASS** (`C`, 18.7 tok/s, 6.32s, 118 tok) | **PASS** (`C`, 21.7 tok/s, 14.61s, 317 tok, 1,234c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/syllogism/) |
+| 3 | `knights-knaves` | Self-referential truth-table deduction | `Bob` | **PASS** (`Bob`, 21.5 tok/s, 5.07s, 109 tok) | **PASS** (`Bob`, 19.2 tok/s, 30.77s, 590 tok, 1,863c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/knights-knaves/) |
+| 4 | `scheduling-csp` | Constraint satisfaction and ordering | `Delta` | **PASS** (`Delta`, 21.2 tok/s, 12.91s, 273 tok) | **PASS** (`Delta`, 19.1 tok/s, 38.47s, 733 tok, 2,098c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/scheduling-csp/) |
+| 5 | `bayes-base-rate` | Conditional probability (base-rate Bayes) | `25` | **PASS** (`25`, 20.9 tok/s, 6.41s, 134 tok) | **PASS** (`25`, 18.9 tok/s, 18.80s, 355 tok, 946c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/bayes-base-rate/) |
+| 6 | `state-tracking` | Sequential state tracking and mutation | `23` | **PASS** (`23`, 21.3 tok/s, 9.05s, 193 tok) | **PASS** (`23`, 21.1 tok/s, 18.40s, 388 tok, 656c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/state-tracking/) |
+| 7 | `code-trace` | Algorithmic control-flow simulation | `68` | **PASS** (`68`, 24.8 tok/s, 11.20s, 278 tok) | **PASS** (`68`, 19.1 tok/s, 50.50s, 963 tok, 2,004c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/code-trace/) |
+| 8 | `adversarial-pigeonhole` | Adversarial worst-case combinatorics | `21` | **FAIL** (`4`, 6.8 tok/s, 1.02s, 7 tok) | **PASS** (`21`, 18.7 tok/s, 58.09s, 1,086 tok, 3,576c think) | **+thinking fixed** | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/adversarial-pigeonhole/) |
+| 9 | `modular-crt` | Modular arithmetic (staggered schedules) | `58` | **PASS** (`58`, 33.6 tok/s, 33.41s, 1,122 tok) | **PASS** (`58`, 24.5 tok/s, 41.42s, 1,014 tok, 1,904c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/modular-crt/) |
+| 10 | `dedup-invariant` | Non-linear ratio conservation invariant | `100` | **PASS** (`100`, 20.5 tok/s, 3.16s, 65 tok) | **PASS** (`100`, 18.2 tok/s, 14.54s, 265 tok, 648c think) | both pass | [Before/After](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/dedup-invariant/) |
 
-### speculative decoding (drafted vs undrafted)
+### Speculative Decoding (`drafted` vs `undrafted`)
 
-- **Speculative Decoding**: Drafted **22.2 tok/s** vs Undrafted **10.2 tok/s** (**2.18x** speedup) | Greedy parity **4/4** exact
+- **Speculative Decoding**: Drafted **35.9 tok/s** vs Undrafted **26.2 tok/s** (**1.37x** speedup) | Greedy parity **4/4 EXACT**
 
 | Domain | Drafted (tok/s) | Undrafted (tok/s) | Speedup | TTFT | Parity (SHA) |
 |---|---:|---:|---:|---:|---|
-| `prose` | 17.6 | 10.2 | **1.73x** | 0.37s | **EXACT** (`d544042f16b9`) |
-| `code` | 23.2 | 10.2 | **2.27x** | 0.30s | **EXACT** (`e0d1ed0da22e`) |
-| `structured` | 26.1 | 10.3 | **2.53x** | 0.31s | **EXACT** (`bf7dc5640f2c`) |
-| `list` | 22.0 | 10.3 | **2.14x** | 0.32s | **EXACT** (`b1ccac604587`) |
+| `prose` | 32.6 | 26.3 | **1.24x** | 0.30s | **EXACT** (`0082b8348e01`) |
+| `code` | 36.8 | 26.3 | **1.40x** | 0.42s | **EXACT** (`3251ffad76f0`) |
+| `structured` | 38.7 | 26.3 | **1.47x** | 0.43s | **EXACT** (`d23a3257ca64`) |
+| `list` | 35.4 | 25.8 | **1.37x** | 0.45s | **EXACT** (`6d9de3330f9e`) |
 
-### built-in vision check
-
-Skipped: model advertises capabilities.vision = false (text-only)
-
-### checks
+### Checks
 
 | Check | Result |
 |---|---|
-| structured | 18/18 obey, drafted == plain 12/12; a bad regex -> 400 |
-| tools | 5/5 tool cases right |
+| `structured` | **18/18** obey, drafted == plain **12/12**; bad regex → `400` |
+| `tools` | **3/5** (`auto`, `required`, `named/thinking` pass; `named` and `named/stream` under thinking-off emitted 4 repeated `book_flight` calls) |
+| `vision` | Skipped: model advertises `capabilities.vision = false` (text-only) |
