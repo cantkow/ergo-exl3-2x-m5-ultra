@@ -7,7 +7,7 @@ Serve official **Amazon Ergo** (`ErgoForCausalLM`, 1.1T total / 55B active, 64 l
 - **Archived 5.0 bpw Research Checkpoint (Hugging Face):** **[`BobClawblaw/Ergo-EXL3-5.0bpw`](https://huggingface.co/BobClawblaw/Ergo-EXL3-5.0bpw)** (`678.26 GiB`, 65 shards, KL `0.00530` vs. BF16 gold; default `repo` for `python3 -m mac download`)
 - **Speculative Drafter (Hugging Face):** **[`Amazon-FMR/Ergo-dspark`](https://huggingface.co/Amazon-FMR/Ergo-dspark)** (`6.48 GB` BF16)
 - **Source BF16 Weights:** [`Amazon-FMR/Ergo-bf16`](https://huggingface.co/Amazon-FMR/Ergo-bf16) (`2.06 TiB`)
-- **Quantization Writeup & Telemetry:** [`QUANTIZATION.md`](QUANTIZATION.md) | [`MODEL_CARD.md`](MODEL_CARD.md) | [`evidence/eval_report_4.0bpw_mcg.json`](evidence/eval_report_4.0bpw_mcg.json)
+- **Quantization Writeup & Telemetry:** [`QUANTIZATION.md`](QUANTIZATION.md) | [`MODEL_CARD_4BPW.md`](MODEL_CARD_4BPW.md) | [`MODEL_CARD.md`](MODEL_CARD.md) (5.0 bpw) | [`evidence/eval_report_4.0bpw_mcg.json`](evidence/eval_report_4.0bpw_mcg.json)
 
 ## Highlights
 
