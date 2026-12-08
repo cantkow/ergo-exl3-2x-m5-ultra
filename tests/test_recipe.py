@@ -5,7 +5,7 @@ import os
 import unittest
 from unittest import mock
 
-from mac.__main__ import _resolve_binary, _serve_cmd
+from mac.__main__ import _extra_tf_env, _resolve_binary, _serve_cmd
 from mac.config import Config
 
 
@@ -60,6 +60,30 @@ class TestRecipeConfig(unittest.TestCase):
         errs = cfg.validate()
         self.assertEqual(len(errs), 1)
         self.assertIn("temperature", errs[0])
+
+    def test_extra_tf_env_and_quant_validation(self) -> None:
+        cfg = Config.load()
+        env = _extra_tf_env(cfg, {"TF_ERGO_KV_QUANT": "i8", "UNRELATED": "1"})
+        self.assertEqual(env["TF_ERGO_DENSE_QUANT"], "q4_64")
+        self.assertEqual(env["TF_ERGO_KV_QUANT"], "i8")
+        self.assertNotIn("UNRELATED", env)
+
+        # Process env overrides recipe.toml extra_env
+        env2 = _extra_tf_env(cfg, {"TF_ERGO_DENSE_QUANT": "bf16"})
+        self.assertEqual(env2["TF_ERGO_DENSE_QUANT"], "bf16")
+
+        cfg.raw["serve"]["extra_env"] = "TF_ERGO_DENSE_QUANT=q4_64 TF_ERGO_KV_QUANT=i8"
+        self.assertEqual(cfg.validate(), [])
+
+        cfg.raw["serve"]["extra_env"] = "TF_ERGO_DENSE_QUANT=bogus"
+        errs = cfg.validate()
+        self.assertEqual(len(errs), 1)
+        self.assertIn("TF_ERGO_DENSE_QUANT", errs[0])
+
+        cfg.raw["serve"]["extra_env"] = "TF_ERGO_KV_QUANT=fp4"
+        errs = cfg.validate()
+        self.assertEqual(len(errs), 1)
+        self.assertIn("TF_ERGO_KV_QUANT", errs[0])
 
 
 if __name__ == "__main__":

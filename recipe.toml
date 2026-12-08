@@ -3,8 +3,9 @@
 
 [model]
 # Primary daily-use setup: Hessian-calibrated EXL3 4.0 bpw (mcg codebook, ~553 GiB total, ~277 GiB/Mac + Q4/64 dense
-# at load time -> ~339 GiB/Mac wired at full 1M context). Also supports EXL3 2.0-8.0 bpw (including BobClawblaw/Ergo-EXL3-5.0bpw)
-# and official Amazon-FMR/Ergo MXFP4 via the same native Metal 4 engine.
+# at load time -> ~339 GiB/Mac wired at full 1M context), staged locally via model_dir in local.toml.
+# `repo` below defaults to the published Hugging Face 5.0 bpw research checkpoint for `python3 -m mac download`
+# (the same native Metal 4 engine serves EXL3 2.0-8.0 bpw and official Amazon-FMR/Ergo MXFP4).
 repo = "BobClawblaw/Ergo-EXL3-5.0bpw"
 revision = ""
 served_name = "amazon-ergo"
@@ -57,6 +58,6 @@ keep_warm = 900
 dashboard = false
 api_key = ""
 extra_args = ""
-extra_env = "TF_ERGO_DENSE_QUANT=q4_64"
+extra_env = "TF_ERGO_DENSE_QUANT=q4_64" # optional: add TF_ERGO_KV_QUANT=i8 (group-32 INT8 global KV, engine >= b3467f627b)
 wired_limit_mb = 471040          # 460 GiB minimum on both 512 GB M5 Ultras (491520 / 480 GiB tested)
 memory_margin_gib = 16

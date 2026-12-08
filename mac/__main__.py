@@ -88,6 +88,19 @@ def _resolve_binary(cfg: Config) -> str:
     return str(src / "zig-out/native/bin/tensorfold-native")
 
 
+def _extra_tf_env(cfg: Config, environ: dict[str, str] | None = None) -> dict[str, str]:
+    extra_tf: dict[str, str] = {}
+    for tok in shlex.split(cfg.raw["serve"].get("extra_env", "")):
+        if "=" in tok:
+            k, v = tok.split("=", 1)
+            extra_tf[k] = v
+    src = os.environ if environ is None else environ
+    for k, v in src.items():
+        if k.startswith("TF_"):
+            extra_tf[k] = v
+    return extra_tf
+
+
 def cmd_validate(cfg: Config) -> int:
     errs = cfg.validate()
     if errs:
@@ -98,7 +111,10 @@ def cmd_validate(cfg: Config) -> int:
     binary = _resolve_binary(cfg)
     m0 = str(Path(cfg.raw["model"]["model_dir"]).expanduser()) if cfg.raw["model"]["model_dir"] else "<MODEL_DIR>"
     m1 = cfg.raw["cluster"]["peer_model_dir"] or m0
+    extra_tf = _extra_tf_env(cfg)
     print("OK: recipe configuration valid")
+    if extra_tf:
+        print("Env   :", " ".join(f"{k}={shlex.quote(v)}" for k, v in sorted(extra_tf.items())))
     print("Rank 1:", " ".join(shlex.quote(x) for x in _serve_cmd(cfg, binary, m1, str(r1), 1)))
     print("Rank 0:", " ".join(shlex.quote(x) for x in _serve_cmd(cfg, binary, m0, str(r0), 0)))
     return 0
@@ -162,14 +178,7 @@ def cmd_up(cfg: Config) -> int:
     r1_log = cfg.tf_cache() / "rank1.log"
     r1_pid = cfg.tf_cache() / "rank1_ssh.pid"
     peer_lib_dir = str(Path(peer_bin).parent.parent / "lib")
-    extra_tf: dict[str, str] = {}
-    for tok in shlex.split(cfg.raw["serve"].get("extra_env", "")):
-        if "=" in tok:
-            k, v = tok.split("=", 1)
-            extra_tf[k] = v
-    for k, v in os.environ.items():
-        if k.startswith("TF_"):
-            extra_tf[k] = v
+    extra_tf = _extra_tf_env(cfg)
     r1_env = [f"DYLD_LIBRARY_PATH={shlex.quote(peer_lib_dir)}"]
     for k, v in sorted(extra_tf.items()):
         r1_env.append(f"{k}={shlex.quote(v)}")

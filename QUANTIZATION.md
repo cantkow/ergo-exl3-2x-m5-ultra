@@ -12,10 +12,10 @@ Evaluated in exact **FP64** over the full **262,144-token vocabulary** on **`65,
 |---|---:|---:|---:|---|
 | **Disk / Memory Footprint** | `583.1 GiB` | `426.4 GiB` | **`678.26 GiB`** | Fits 2× 512 GB M5 Ultra (~339 GiB/Mac) |
 | **Overall Forward KL** | `0.0270` | `0.0304` | **`0.00530`** | **5.09× lower KL** |
-| **Overall Reverse KL** | — | — | **`0.00528`** | Symmetric / near-lossless |
+| **Overall Reverse KL** | - | - | **`0.00528`** | Symmetric / near-lossless |
 | **Top-1 Token Agreement** | `95.87%` | `95.89%` | **`97.25%`** | **+1.38 pp** (33.4% fewer Top-1 flips) |
-| **Top-5 Token Agreement** | — | — | **`99.992%`** | Virtually lossless |
-| **Perplexity (BF16 Gold → Quant)** | — | — | **`5.5434 → 5.5445`** | **`+0.019%` ΔPPL** |
+| **Top-5 Token Agreement** | - | - | **`99.992%`** | Virtually lossless |
+| **Perplexity (BF16 Gold -> Quant)** | - | - | **`5.5434 -> 5.5445`** | **`+0.019%` delta PPL** |
 
 ### Per-Domain Held-Out Breakdown (`16,368` tokens per domain)
 
@@ -34,11 +34,11 @@ Raw machine-readable report: [`evidence/eval_report.json`](evidence/eval_report.
 
 Quantizing a `2.06 TiB` BF16 checkpoint on a single **32 GiB VRAM / 123 GiB host RAM** workstation works because `Amazon-FMR/Ergo-bf16` stores **exactly one transformer layer per safetensors shard** (`model-00003` through `model-00065`, `~34.6 GB` each), with embeddings + final norm + LM head in `model-00001` (`12.0 GiB`) and dense `L00` in `model-00002` (`1.28 GiB`).
 
-### Quantization Workstation (`agent.local`)
+### Quantization Workstation
 - **GPU:** NVIDIA GeForce RTX 5090 (`32,607 MiB` VRAM, driver `615.71.09`)
 - **CPU:** AMD Ryzen 9 9950X3D (16 cores / 32 threads)
 - **Host RAM:** `123 GiB` DDR5
-- **Storage:** `8 TB` NVMe (`/mnt/nvme8tb`, `3.8 TB` free at start)
+- **Storage:** `8 TB` NVMe (`3.8 TB` free at start)
 - **OS / Stack:** Ubuntu 24.04 (`Linux 7.0.0-43-generic`), Python `3.12.3`, PyTorch `2.11.0+cu130` (CUDA `13.0`), **`exllamav3 v1.7.0`** (`exllamav3_ext` CUDA kernels)
 
 ### Peak Memory & Disk Envelope
@@ -48,7 +48,7 @@ Quantizing a `2.06 TiB` BF16 checkpoint on a single **32 GiB VRAM / 123 GiB host
   - Current layer BF16 shard loaded on CPU: `~34.6 GiB`
   - Assembled output EXL3 shard on CPU (`~10.55 GiB`) + transient buffers: `< 65 GiB` total peak RSS (well inside `123 GiB`).
 - **GPU VRAM (steady-state):** `< 8 GiB` during attention/expert quantization (one expert's `[8192, 4096]` + `[4096, 8192]` + `[8192, 8192]` FP32 Hessian = `256 MiB` at a time); `< 3 GiB` during final FP64 KL evaluation by streaming the `[262144, 8192]` BF16 LM head in two halves of `131,072` rows (`2.0 GiB` per half) and evaluating 64 token positions per chunk.
-- **Disk:** Rolling input shard cache (`1–5` shards = `35–170 GiB`, auto-deleted after each layer's checkpoint is atomically committed) + `21 GiB` resume state (`cal_res.pt`, `eval_res_bf16.pt`, `eval_res_q.pt`, `datasets.pt`, `progress.json`) + `678.26 GiB` final output.
+- **Disk:** Rolling input shard cache (`1-5` shards = `35-170 GiB`, auto-deleted after each layer's checkpoint is atomically committed) + `21 GiB` resume state (`cal_res.pt`, `eval_res_bf16.pt`, `eval_res_q.pt`, `datasets.pt`, `progress.json`) + `678.26 GiB` final output.
 
 ---
 
@@ -56,7 +56,7 @@ Quantizing a `2.06 TiB` BF16 checkpoint on a single **32 GiB VRAM / 123 GiB host
 
 ### Precision Boundary
 - **Quantized to EXL3 `mul1` 5.0 bpw (`1,082.3B` parameters, `32,256` matrices):**
-  - Layers `L01–L63` routed MoE experts: `256` experts/layer × (`feed_forward.up_proj` `[8192, 4096]` + `feed_forward.down_proj` `[4096, 8192]`).
+  - Layers `L01-L63` routed MoE experts: `256` experts/layer x (`feed_forward.up_proj` `[8192, 4096]` + `feed_forward.down_proj` `[4096, 8192]`).
   - Packed per expert as `<prefix>.{e}.{trellis,suh,svh,mul1}` with `trellis` shape `[K/16, N/16, 80]` (`int16`, `16 × 5.0 = 80` words per `16×16` tile), `suh`/`svh` (`float16`), and `mul1` codebook marker (`int32`).
 - **Kept 100% untouched in native BF16 / FP32 (`47.5 GiB`):**
   - `tok_embeddings.weight` (`FP32`), `output.weight` (`BF16`), `norm.weight` (`FP32`), all `64` attention blocks (`wqkv`, `wo`, `q_norm`, `k_norm`), `L00` dense MLP (`up`, `down`), all `63` shared experts (`shared_up_proj`, `shared_down_proj`, `shared_expert_output_norm`), all `63` routers (`gate_kernel`, `router_bias`), all `63 × 256` per-expert output RMSNorm scales, and all `128` post-branch norms + spherical residual scales.
@@ -72,7 +72,7 @@ Calibration and held-out hidden states are propagated using exact Ergo reference
 ### Calibration vs. Held-Out Evaluation Split
 - **Source corpus:** `exllamav3` standard 5-domain calibration corpus (`code`, `technical`, `wiki`, `c4`, `multilingual`).
 - **Strict disjointness:** First `80%` of each file goes to calibration; a **`10,000`-character gap** is skipped so zero documents straddle the boundary; the final `20%` is reserved strictly for held-out evaluation.
-- **Calibration set (`524,288` tokens):** `256` rows × `2,048` tokens — `8` rows (`cal_rows // 32`) of Ergo-formatted `<ctrl0>/<ctrl1>/<ctrl2>/<ctrl3>/<ctrl4>/<ctrl100>` reasoning & tool-call turns + `248` rows round-robin across the 5 domains.
+- **Calibration set (`524,288` tokens):** `256` rows x `2,048` tokens: `8` rows (`cal_rows // 32`) of Ergo-formatted `<ctrl0>/<ctrl1>/<ctrl2>/<ctrl3>/<ctrl4>/<ctrl100>` reasoning & tool-call turns + `248` rows round-robin across the 5 domains.
 - **Held-out eval set (`65,536` tokens / `65,472` next-token targets):** `64` rows × `1,024` tokens, evenly balanced (`16` rows / `16,368` targets each) across `code`, `technical`, `wiki`, and `c4`.
 
 ### Two-Stage Affinity-Weighted MoE Hessian Formulation (`quant/quantize_ergo_exl3.py`)
@@ -83,7 +83,7 @@ For each MoE layer `li ∈ [1..63]` and each routed expert `e ∈ [0..255]`:
    $$H_{\text{up}}^{(e)} = \sum_{t \in T_e} w_{t,e}\, x_t^\top x_t + \epsilon \left(\sum_{t \in T_e} w_{t,e}\right) H_{\text{shared}}, \qquad \epsilon = 0.01$$
    Then `quantize_exl3` runs Hadamard rotation + LDLQ + 65,536-state trellis Viterbi (`K = 5`, `mul1 = True`, `apply_out_scales = True`, `sigma_reg = 0.025`, deterministic seed `li * 1024 + e * 2`) and returns both the packed tensors and the exact dequantized weight $W_{\text{up},q}^{(e)}$.
 
-2. **Stage 2 (`down_proj[e]` `[4096, 8192]` — Post-Quantization Hessian):**
+2. **Stage 2 (`down_proj[e]` `[4096, 8192]`, Post-Quantization Hessian):**
    Instead of calibrating `down_proj` against ideal BF16 intermediate activations, we pass expert $e$'s routed tokens through the **already-quantized** $W_{\text{up},q}^{(e)}$:
    $$h_{t,q} = \text{BF16}\!\left(\text{ReLU}(x_t W_{\text{up},q}^{(e)})^2\right)$$
    and accumulate:
@@ -91,11 +91,11 @@ For each MoE layer `li ∈ [1..63]` and each routed expert `e ∈ [0..255]`:
    where $H_{\text{bg}}^{(e)}$ is computed from `4,096` uniformly strided layer inputs through $W_{\text{up},q}^{(e)}$ to keep rare/dead $\text{ReLU}^2$ channels well-conditioned. `quantize_exl3` then quantizes `down_proj[e]` with seed `li * 1024 + e * 2 + 1`.
 
 3. **Three Parallel Residual Tracks in One Pass:**
-   After all 256 experts of layer `li` are quantized, `cal_res` and `eval_res_q` advance through `(W_up_q, W_dn_q)` (so every subsequent layer calibrates on the true quantized activation distribution!), while `eval_res_bf16` advances through the untouched `(W_up_bf16, W_dn_bf16)` weights — yielding exact layer-by-layer hidden-state drift and exact end-of-model FP64 KL against BF16 Gold without a second pass over the 2.06 TiB checkpoint.
+   After all 256 experts of layer `li` are quantized, `cal_res` and `eval_res_q` advance through `(W_up_q, W_dn_q)` (so every subsequent layer calibrates on the true quantized activation distribution!), while `eval_res_bf16` advances through the untouched `(W_up_bf16, W_dn_bf16)` weights, yielding exact layer-by-layer hidden-state drift and exact end-of-model FP64 KL against BF16 Gold without a second pass over the 2.06 TiB checkpoint.
 
 ---
 
-## 4. Scientific Findings & Error Dynamics (`L00–L63`)
+## 4. Scientific Findings & Error Dynamics (`L00-L63`)
 
 ### Finding 1: Stage-2 Hessians + $\text{ReLU}^2$ Sparsity Make `down_proj` 3.4× More Accurate Than `up_proj`
 Across all `63` MoE layers (`32,256` matrices):
@@ -103,24 +103,24 @@ Across all `63` MoE layers (`32,256` matrices):
 - **`down_proj` layer-mean Hessian proxy error:** min `7.31e-6` (`L63`), median **`2.54e-5`**, max `5.59e-5` (`L20`); worst single expert across all 16,128 matrices: `2.04e-4` (`L08`).
 - Conditioning `down_proj` on quantized $\text{ReLU}^2(x W_{\text{up},q})$ activations both compensates for `up_proj`'s quantization residual *and* exploits the strong sparsity of $\text{ReLU}^2$ in the 4,096-dim intermediate space.
 
-### Finding 2: Mid-Stack MoE Routing Drift Plateaus — Then Contracts Dramatically at `L61–L63`
+### Finding 2: Mid-Stack MoE Routing Drift Plateaus, Then Contracts Dramatically at `L61-L63`
 Tracking $\text{rel\_err}(\ell) = \|\text{eval\_res}_q^{(\ell)} - \text{eval\_res}_{\text{bf16}}^{(\ell)}\|_2 / \|\text{eval\_res}_{\text{bf16}}^{(\ell)}\|_2$ across all 64 layers revealed four distinct regimes:
-1. **Early layers (`L01–L16`):** Smooth climb from `0.27%` to `5.37%`.
-2. **Mid-stack routing divergence (`L17–L24`):** Jumps from `5.37%` to `31.73%` as tiny perturbations trigger occasional top-8-of-256 borderline expert swaps ("MoE butterfly effect").
-3. **Spherical-residual plateau (`L28–L60`):** Remarkably stable across 33 consecutive layers (`33.81% → 36.6%` flat through `L50`, peaking at **`42.72%`** at `L59`). Ergo's spherical residual connection keeps the residual norm bounded and prevents compounding divergence.
-4. **Final-layer manifold contraction (`L61 → L62 → L63`):** Hidden-state relative L2 error **collapses by 5×** across the last three layers:
+1. **Early layers (`L01-L16`):** Smooth climb from `0.27%` to `5.37%`.
+2. **Mid-stack routing divergence (`L17-L24`):** Jumps from `5.37%` to `31.73%` as tiny perturbations trigger occasional top-8-of-256 borderline expert swaps ("MoE butterfly effect").
+3. **Spherical-residual plateau (`L28-L60`):** Remarkably stable across 33 consecutive layers (`33.81% -> 36.6%` flat through `L50`, peaking at **`42.72%`** at `L59`). Ergo's spherical residual connection keeps the residual norm bounded and prevents compounding divergence.
+4. **Final-layer manifold contraction (`L61 -> L62 -> L63`):** Hidden-state relative L2 error **collapses by 5x** across the last three layers:
    $$\text{L60: } 41.92\% \;\longrightarrow\; \text{L61: } 33.04\% \;\longrightarrow\; \text{L62: } 12.77\% \;\longrightarrow\; \text{L63: } \mathbf{8.55\%}$$
-   At `L63`, `8.55%` relative L2 error corresponds to **~`99.63%` cosine similarity** with BF16 Gold — explaining why a `~40%` mid-stack hidden-state distance still produces `KL = 0.00530`, `Top-1 = 97.25%`, `Top-5 = 99.992%`, and `ΔPPL = +0.019%`.
+   At `L63`, `8.55%` relative L2 error corresponds to **~`99.63%` cosine similarity** with BF16 Gold, explaining why a `~40%` mid-stack hidden-state distance still produces `KL = 0.00530`, `Top-1 = 97.25%`, `Top-5 = 99.992%`, and `delta PPL = +0.019%`.
 
 ---
 
-## 5. Complete Per-Layer Telemetry (`L00–L63`)
+## 5. Complete Per-Layer Telemetry (`L00-L63`)
 
 Source: [`evidence/quant_5090/progress.json`](evidence/quant_5090/progress.json) (`40,441.3 s` = **`11.23 hours`** total pure RTX 5090 compute; MoE layer time min `628.1 s`, median `636.6 s`, mean `641.5 s`, max `747.7 s`; `~2.50 s/expert`).
 
 | Layer | Attention | `up_proj` Mean Err | `up_proj` Max Err | `down_proj` Mean Err | `down_proj` Max Err | Eval Hidden Rel Err | Layer Compute (s) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `L00` | dense BF16 (untouched) | — | — | — | — | `0.00%` | `25.9` |
+| `L00` | dense BF16 (untouched) | - | - | - | - | `0.00%` | `25.9` |
 | `L01` | local RoPE | `3.65e-06` | `9.22e-06` | `2.09e-05` | `1.08e-04` | `0.27%` | `747.7` |
 | `L02` | local RoPE | `7.17e-06` | `1.12e-05` | `3.32e-05` | `1.05e-04` | `0.64%` | `698.1` |
 | `L03` | global NoPE | `9.56e-06` | `2.23e-05` | `1.88e-05` | `4.53e-05` | `0.69%` | `636.0` |
@@ -192,30 +192,30 @@ Source: [`evidence/quant_5090/progress.json`](evidence/quant_5090/progress.json)
 ### Timeline & Compute vs. Network Breakdown
 - **Start:** `2026-12-04 19:54:15 UTC` (datasets built)
 - **`L01` written:** `2026-12-04 20:17:09 UTC`
-- **HF Xet throttling incident (`L44`):** After pulling `~1.5 TB` of BF16 shards (`L00–L43`), `hf-xet` CAS downloads slowed to `~2.5–3 MB/s` overnight, leaving the RTX 5090 idle waiting on `model-00046`.
-- **Fix (`2026-12-05 11:02 UTC`):** Deployed [`quant/prefetch_shards.sh`](quant/prefetch_shards.sh) (plain HTTPS `curl -L -C - --speed-limit 500000 --speed-time 30` with auto-resume into `shard_cache/`) + a 60-second stall watchdog (`evidence/quant_5090/watchdog.log`). Every remaining `34.6 GB` shard downloaded in `433–950 s`, keeping `2–5` shards cached ahead of the GPU; **`L44–L63` (20 layers) finished in `3h 38m` (`10.9 min/layer`)** with zero further GPU stalls.
+- **HF Xet throttling incident (`L44`):** After pulling `~1.5 TB` of BF16 shards (`L00-L43`), `hf-xet` CAS downloads slowed to `~2.5-3 MB/s` overnight, leaving the RTX 5090 idle waiting on `model-00046`.
+- **Fix (`2026-12-05 11:02 UTC`):** Deployed [`quant/prefetch_shards.sh`](quant/prefetch_shards.sh) (plain HTTPS `curl -L -C - --speed-limit 500000 --speed-time 30` with auto-resume into `shard_cache/`) + a 60-second stall watchdog (`evidence/quant_5090/watchdog.log`). Every remaining `34.6 GB` shard downloaded in `433-950 s`, keeping `2-5` shards cached ahead of the GPU; **`L44-L63` (20 layers) finished in `3h 38m` (`10.9 min/layer`)** with zero further GPU stalls.
 - **`L63` written:** `2026-12-05 14:52:35 UTC`
-- **FP64 262,144-vocab KL eval finished:** `2026-12-05 15:00:49 UTC` (`8m 14s`, `106–107 W` GPU)
+- **FP64 262,144-vocab KL eval finished:** `2026-12-05 15:00:49 UTC` (`8m 14s`, `106-107 W` GPU)
 - **`SHA256SUMS` finished (`678.26 GiB`):** `2026-12-05 15:10:53 UTC` (`10m 04s`)
 - **Total wall-clock:** `19h 16m` (**`11.23 hr` GPU quant compute** + `0.31 hr` FP64 eval & SHA-256 + `~7.6 hr` overnight HF Xet wait).
-- **GPU power profile (from [`evidence/quant_5090/watchdog.log`](evidence/quant_5090/watchdog.log)):** `420–513 W` during active EXL3 quantization (median `~474 W`), `106–107 W` during FP64 LM-head evaluation.
+- **GPU power profile (from [`evidence/quant_5090/watchdog.log`](evidence/quant_5090/watchdog.log)):** `420-513 W` during active EXL3 quantization (median `~474 W`), `106-107 W` during FP64 LM-head evaluation.
 
 ### Key Operational Takeaways for Future 1T+ Single-GPU Quantization Runs
 1. **Per-layer atomic resume is mandatory:** Checkpointing `cal_res.pt`, `eval_res_bf16.pt`, `eval_res_q.pt`, and `progress.json` via atomic `os.replace` after every layer made recovering from overnight HF CDN stalls completely lossless.
-2. **Don't rely solely on `hf-xet` for multi-TB pulls:** After ~1.5 TB of sequential pulls, plain HTTPS `curl -L -C -` with a `--speed-limit` watchdog recovered 15–25× faster throughput (`~35–80 MB/s`) than stuck Xet streams.
-3. **Never judge an MoE quant by mid-stack L2 distance alone:** A `36–42%` hidden-state L2 difference at layers 30–59 looked alarming in isolation, but tracking the full BF16 vs. quant residual streams revealed the `L61–L63` contraction to `8.55%` and exact `0.00530` KL.
+2. **Don't rely solely on `hf-xet` for multi-TB pulls:** After ~1.5 TB of sequential pulls, plain HTTPS `curl -L -C -` with a `--speed-limit` watchdog recovered 15-25x faster throughput (`~35-80 MB/s`) than stuck Xet streams.
+3. **Never judge an MoE quant by mid-stack L2 distance alone:** A `36-42%` hidden-state L2 difference at layers 30-59 looked alarming in isolation, but tracking the full BF16 vs. quant residual streams revealed the `L61-L63` contraction to `8.55%` and exact `0.00530` KL.
 
 ---
 
 ## 7. Archived Scripts & Reproduction
 
-All scripts and logs from `agent.local` are archived in this recipe repository (with credentials excluded):
-- [`quant/quantize_ergo_exl3.py`](quant/quantize_ergo_exl3.py) — streaming 64-layer quantizer, two-stage Hessian accumulator, and FP64 KL evaluator
-- [`quant/ergo_math.py`](quant/ergo_math.py) — exact PyTorch Ergo reference implementation matching TensorFold Metal rounding
-- [`quant/make_synth_ergo.py`](quant/make_synth_ergo.py) — synthetic mini-Ergo EXL3/MXFP4 checkpoint generator for engine parity testing
-- [`quant/prefetch_shards.sh`](quant/prefetch_shards.sh) — resumable HTTPS shard prefetcher (`HF_TOKEN` from environment)
-- [`evidence/quant_5090/progress.json`](evidence/quant_5090/progress.json) — machine-readable per-layer metrics (`L00–L63`)
-- [`evidence/quant_5090/quantize.log`](evidence/quant_5090/quantize.log), [`prefetch.log`](evidence/quant_5090/prefetch.log), [`watchdog.log`](evidence/quant_5090/watchdog.log) — complete run logs
+All scripts and logs from the quantization run are archived in this recipe repository (with credentials excluded):
+- [`quant/quantize_ergo_exl3.py`](quant/quantize_ergo_exl3.py): streaming 64-layer quantizer, two-stage Hessian accumulator, and FP64 KL evaluator
+- [`quant/ergo_math.py`](quant/ergo_math.py): exact PyTorch Ergo reference implementation matching TensorFold Metal rounding
+- [`quant/make_synth_ergo.py`](quant/make_synth_ergo.py): synthetic mini-Ergo EXL3/MXFP4 checkpoint generator for engine parity testing
+- [`quant/prefetch_shards.sh`](quant/prefetch_shards.sh): resumable HTTPS shard prefetcher (`HF_TOKEN` from environment)
+- [`evidence/quant_5090/progress.json`](evidence/quant_5090/progress.json): machine-readable per-layer metrics (`L00-L63`)
+- [`evidence/quant_5090/quantize.log`](evidence/quant_5090/quantize.log), [`prefetch.log`](evidence/quant_5090/prefetch.log), [`watchdog.log`](evidence/quant_5090/watchdog.log): complete run logs
 
 ### Exact Reproduction Command
 ```bash

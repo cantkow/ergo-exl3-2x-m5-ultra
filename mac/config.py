@@ -3,9 +3,13 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+VALID_DENSE_QUANTS = ("bf16", "q8_64", "q4_64")
+VALID_KV_QUANTS = ("bf16", "i8", "int8", "q8")
 
 try:
     import tomllib
@@ -82,6 +86,7 @@ class Config:
             ("serve", "parallel", "PARALLEL"),
             ("serve", "thinking", "THINKING"),
             ("serve", "drafts", "DRAFTS"),
+            ("serve", "extra_env", "EXTRA_ENV"),
         ]:
             val = os.environ.get(env)
             if val is None:
@@ -144,4 +149,12 @@ class Config:
             errs.append("serve.parallel must be between 1 and 16")
         if not self.raw["cluster"]["rank1_ssh"]:
             errs.append("cluster.rank1_ssh must name the second M5 Ultra host")
+        for tok in shlex.split(str(s.get("extra_env", ""))):
+            if "=" not in tok:
+                continue
+            k, v = tok.split("=", 1)
+            if k == "TF_ERGO_DENSE_QUANT" and v not in VALID_DENSE_QUANTS:
+                errs.append(f"TF_ERGO_DENSE_QUANT must be one of {VALID_DENSE_QUANTS} (got {v!r})")
+            if k == "TF_ERGO_KV_QUANT" and v not in VALID_KV_QUANTS:
+                errs.append(f"TF_ERGO_KV_QUANT must be one of {VALID_KV_QUANTS} (got {v!r})")
         return errs
