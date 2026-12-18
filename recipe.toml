@@ -17,7 +17,7 @@ dspark_revision = ""
 drafter_dir = ""
 
 [engine]
-tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
+tensorfold_repo = "https://github.com/cantkow/TensorFold.git"
 tensorfold_branch = "ergo-metal-showcase"
 tensorfold_sha = "437821fd26006aabe0be92354c64c746ca71c365"
 tensorfold_src = "~/github/Tensorfold-ergo-wt"

@@ -18,9 +18,9 @@ tags:
 
 Hessian-calibrated **EXL3 (`mcg` codebook, 4.0 bpw)** quantization of raw [`Amazon-FMR/Ergo-bf16`](https://huggingface.co/Amazon-FMR/Ergo-bf16) (`2.06 TiB`, 1.1T total / 55B active parameters, 64 layers, 256 routed experts + shared expert, 1M context), converted on a single consumer NVIDIA GeForce RTX 5090 (32 GiB VRAM) into **`553 GiB`** (`65` shards) with **3.33x lower KL divergence** than official Amazon MXFP4.
 
-- **2x M5 Ultra Serving Recipe (1M Context, TB5 RDMA):** [BobClawblaw/ergo-exl3-2x-m5-ultra](https://github.com/BobClawblaw/ergo-exl3-2x-m5-ultra)
-- **Live `recipe-harness` Dashboards:** [Logic `20261207-205221-logic`](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261207-205221-logic/) | [Speed `20261207-210000-speed`](https://bobclawblaw.github.io/recipe-harness/target/ergo-exl3-2x-m5-ultra/20261207-210000-speed/) | [10-Question Logic Gate](https://bobclawblaw.github.io/recipe-harness/logic/ergo-exl3-2x-m5-ultra/)
-- **Single-Mac Sibling (1x 512 GB M5 Ultra):** [BobClawblaw/Ergo-EXL3-2.5bpw-dense5bpw-mul1](https://huggingface.co/BobClawblaw/Ergo-EXL3-2.5bpw-dense5bpw-mul1) ([recipe](https://github.com/BobClawblaw/ergo-exl3-2p5bpw-m5-ultra))
+- **2x M5 Ultra Serving Recipe (1M Context, TB5 RDMA):** [cantkow/ergo-exl3-2x-m5-ultra](https://github.com/cantkow/ergo-exl3-2x-m5-ultra)
+- **Live `recipe-harness` Dashboards:** [Logic `20261207-205221-logic`](https://recipes.c21r.com/target/ergo-exl3-2x-m5-ultra/20261207-205221-logic/) | [Speed `20261207-210000-speed`](https://recipes.c21r.com/target/ergo-exl3-2x-m5-ultra/20261207-210000-speed/) | [10-Question Logic Gate](https://recipes.c21r.com/logic/ergo-exl3-2x-m5-ultra/)
+- **Single-Mac Sibling (1x 512 GB M5 Ultra):** [BobClawblaw/Ergo-EXL3-2.5bpw-dense5bpw-mul1](https://huggingface.co/BobClawblaw/Ergo-EXL3-2.5bpw-dense5bpw-mul1) ([recipe](https://github.com/cantkow/ergo-exl3-2p5bpw-m5-ultra))
 - **Archived 5.0 bpw Reference:** [BobClawblaw/Ergo-EXL3-5.0bpw](https://huggingface.co/BobClawblaw/Ergo-EXL3-5.0bpw)
 - **Recommended Speculative Drafter:** [`Amazon-FMR/Ergo-dspark`](https://huggingface.co/Amazon-FMR/Ergo-dspark) (`6.48 GB` BF16)
 
@@ -57,14 +57,14 @@ Evaluated in exact **FP64** over the full **262,144-token vocabulary** on **65,4
 - **Stored Untouched in Native BF16 / FP32 (`47.5 GiB`):**
   - `tok_embeddings.weight` (`FP32`), `output.weight` (`BF16`), `norm.weight` (`FP32`), all `64` attention blocks (`wqkv`, `wo`, `q_norm`, `k_norm`), dense `L00` MLP (`up`, `down`), all `63` shared experts (`shared_up_proj`, `shared_down_proj`, `shared_expert_output_norm`), all `63` routers (`gate_kernel`, `router_bias`), all `63 x 256` per-expert output RMSNorm scales, and all `128` post-branch norms + spherical residual scales.
   - At serving time on TensorFold Metal 4, `config.json` defaults `dense_quant = "q8_64"` and the 2x M5 Ultra 1M-context recipe sets `TF_ERGO_DENSE_QUANT=q4_64` (on-load Q4/64 affine quantization of non-MoE dense layers, `~338.6 GiB` wired per Mac at full `1,048,576`-token context).
-- **Calibration:** Two-stage affinity-weighted MoE Hessians (`256 x 2,048` = `524,288` tokens across 5 domains plus Ergo `<ctrl0>..<ctrl100>` reasoning and tool-call turns, `affinity_eps = 0.01`, Stage-2 post-quantization `down_proj` Hessians, post-quant `scale_refit = true`). Full methodology documented in [`QUANTIZATION.md`](https://github.com/BobClawblaw/ergo-exl3-2x-m5-ultra/blob/main/QUANTIZATION.md).
+- **Calibration:** Two-stage affinity-weighted MoE Hessians (`256 x 2,048` = `524,288` tokens across 5 domains plus Ergo `<ctrl0>..<ctrl100>` reasoning and tool-call turns, `affinity_eps = 0.01`, Stage-2 post-quantization `down_proj` Hessians, post-quant `scale_refit = true`). Full methodology documented in [`QUANTIZATION.md`](https://github.com/cantkow/ergo-exl3-2x-m5-ultra/blob/main/QUANTIZATION.md).
 - **Integrity:** All 65 shards checksummed in [`SHA256SUMS`](SHA256SUMS).
 
 ---
 
 ## 3. Verified Serving on 2x 512 GB Apple M5 Ultra (Thunderbolt 5 RDMA)
 
-Served via **[BobClawblaw/ergo-exl3-2x-m5-ultra](https://github.com/BobClawblaw/ergo-exl3-2x-m5-ultra)** (`TensorFold` `ergo-metal-showcase` @ `437821fd2`, `TF_ERGO_DENSE_QUANT=q4_64`, `context = 1,048,576`, `parallel = 2`, `8 GiB` prompt cache, `338.6 GiB` wired/Mac, `28%` free RAM):
+Served via **[cantkow/ergo-exl3-2x-m5-ultra](https://github.com/cantkow/ergo-exl3-2x-m5-ultra)** (`TensorFold` `ergo-metal-showcase` @ `437821fd2`, `TF_ERGO_DENSE_QUANT=q4_64`, `context = 1,048,576`, `parallel = 2`, `8 GiB` prompt cache, `338.6 GiB` wired/Mac, `28%` free RAM):
 
 - **Cold Prefill (`3.7K / 5.6K / 7.4K / 23K`):** **`1,173 / 1,262 / 1,289 / 1,308 tok/s`**
 - **Warm Multi-Turn Prompt Cache (`5.6K`):** **`0.32 s` TTFT** (`13.8x` faster vs `4.42 s` cold; `resumed == again: True`)
